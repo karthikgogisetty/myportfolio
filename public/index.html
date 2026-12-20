@@ -30,7 +30,7 @@ a,button{color:inherit;text-decoration:none;cursor:pointer}button{border:0;backg
 .pill{display:inline-block;border-radius:50px;background:#16161a;color:white;border:1.5px solid #16161a;font:bold 15px Satoshi;padding:14px 25px;transition:.25s}.ghost{background:transparent;color:#16161a}.pill:hover{background:var(--ink);border-color:var(--ink);color:white;transform:translateY(-2px)}nav .pill{padding:11px 21px}
 #home{height:max(720px,100svh);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;position:relative;user-select:none;padding-bottom:15px}
 #home>*:not(a,button,.actions){pointer-events:none}#pad,#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ink{z-index:3;overflow:hidden}
-#hello{font:600 38px var(--hand);transform:rotate(-2deg);color:var(--ink)}#word{width:min(880px,92vw,94vh);aspect-ratio:760/300;height:auto;margin:-4px 0 8px;z-index:1}
+#hello{font:600 38px var(--hand);transform:rotate(-2deg);color:var(--ink)}#word{max-width:92vw;text-align:center;text-wrap:balance;font:600 clamp(48px,8vw,108px)/1.05 var(--hand);color:var(--ink);padding:.35em 0;margin:-4px 0 8px;z-index:1}
 h1{font:400 clamp(32px,4vw,50px)/1.1 var(--serif);margin:0 16px;letter-spacing:-.025em}p{color:#6c675d;margin:12px 0 25px}.actions{display:flex;gap:12px}.hint,#clear,#dip span{position:absolute;bottom:28px;color:#6c675d;font:600 21px var(--hand)}#clear{right:20px;bottom:145px}#dip{position:absolute;width:94px;bottom:30px;right:5%;transform:rotate(6deg);filter:drop-shadow(5px 9px 5px #41290c36)}#dip span{white-space:nowrap;right:105%;bottom:43%;transform:rotate(-18deg);color:var(--ink)}#dip svg{display:block}
 #pen{position:fixed;pointer-events:none;z-index:6;left:0;top:0;will-change:transform}#pen svg{height:240px;position:absolute;bottom:0;transform:translateX(-50%);overflow:visible}
 .fade,.reveal{opacity:0;transform:translateY(10px);transition:opacity .55s,transform .55s}.ready .fade,.show{opacity:1;transform:none}.glyph{display:inline-block;opacity:0;filter:blur(1.5px);transform:translateY(3px);transition:.08s}.glyph.on{opacity:1;filter:none;transform:none}
@@ -95,7 +95,7 @@ h2,h3{margin:0;color:var(--ink);font:600 clamp(42px,5vw,70px)/1.1 var(--hand)}h3
 body:has(.journal:hover) #pen{opacity:.1}
 </style>
 <nav class=fade><a class=brand href="#home">In the margins</a><div><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div><a href="#contact" class=pill>Let's talk <i class="arrow" aria-hidden="true"></i></a></nav>
-<header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><canvas id=word role=img aria-label="inkling, handwritten"></canvas>
+<header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><div id=word>I teach machines to see</div>
 <h1 class=fade></h1><p class=fade></p><div class="actions fade"><a href="#work" class=pill>See my work</a><a href="#contact" class="pill ghost">Let's talk <i class="arrow" aria-hidden="true"></i></a></div>
 <div class="hint fade"></div><button id=clear hidden>clear ✕</button>
 <button id=dip aria-label="Dip pen to change ink"><span>dip me <i class="arrow down" aria-hidden="true"></i></span><svg viewBox="0 0 100 100" aria-hidden="true"><defs>
@@ -152,7 +152,7 @@ const WORK=[
 ].map(([id,name,line])=>({id,name,line,link:['deepfake','agentgateway','mlops'].includes(id)?null:'https://karthikgogisetty.com/work#'+id}));
 const INK='#1b2560',palette=[INK,'#2343c4','#ff5a36','#1f6f54'], $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let color=INK;try{let c=localStorage.ink;if(palette.includes(c))color=c}catch{}
-const original=color;document.documentElement.style.setProperty('--ink',color);
+document.documentElement.style.setProperty('--ink',color);
 $('#hello').textContent="hi, i'm "+ME.name;$('h1').innerHTML=ME.headline;$('#home p').textContent=ME.subline;$('.hint').textContent=matchMedia('(pointer: coarse)').matches?'scroll down. the pen keeps writing ✎︎':'psst… draw anywhere up here, then scroll. the pen keeps going ✎︎';
 $('#about h2').textContent=ME.aboutHeading;$('#about p').textContent=ME.about;
 $('#skills').innerHTML=SKILLS.map(s=>'<span>'+s+'</span>').join('');
@@ -256,7 +256,7 @@ function caption(){let j=Math.max(0,Math.min(photos.length-1,photoIndex()||0));$
 film.onscroll=caption;caption();atlas(1);var mapReady=true;
 
 all('.fade').forEach((e,i)=>e.style.transitionDelay=i*140+'ms');
-for(let e of all('#hello,h2,.row h3')){
+for(let e of all('#hello,#word,h2,.row h3')){
  let s=e.textContent;e.setAttribute('aria-label',s);e.innerHTML=s.split(' ').map(w=>'<span aria-hidden="true" style="white-space:nowrap">'+[...w].map(c=>'<span class=glyph>'+c+'</span>').join('')+'</span>').join(' ')
 }
 const rect=e=>{let a=e.getBoundingClientRect();return {x:a.left,y:a.top+scrollY,w:a.width,h:a.height,c:a.left+a.width/2,m:a.top+scrollY+a.height/2}},
@@ -265,39 +265,27 @@ function canvas(e,w,h){let d=Math.min(devicePixelRatio,2);e.width=e.clientWidth*
 function nib(c,a,b,n,col){
  let v=n*.353553;c.fillStyle=c.strokeStyle=col;c.beginPath();c.moveTo(a.x+v,a.y-v);c.lineTo(b.x+v,b.y-v);c.lineTo(b.x-v,b.y+v);c.lineTo(a.x-v,a.y+v);c.closePath();c.fill();c.lineWidth=.55;c.stroke();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineWidth=1.6;c.lineCap='round';c.stroke()
 }
-function blob(c,p,r,col){c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill()}
-function curve(s){
- let a=s.split(' ').map(k=>pt(...k.split(',').map(Number))),out=[{...a[0],cost:0}],cost=0,last;
- for(let i=0;i<a.length-1;i++){
- let A=a[i-1]||a[i],B=a[i],C=a[i+1],D=a[i+2]||C,N=Math.ceil(dist(B,C)*1.2);
- for(let j=1;j<=N;j++){let t=j/N,f=(a,b,c,d)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d))),p=pt(f(A.x,B.x,C.x,D.x),f(A.y,B.y,C.y,D.y)),q=out.at(-1),ang=Math.atan2(p.y-q.y,p.x-q.x);cost+=dist(q,p)*(1+9*Math.acos(Math.cos(ang-(last??ang))));last=ang;out.push({...p,cost})}}
- return out
-}
-const strokes=['24,187 50,162 70,127 58,172 61,192 78,195 96,177 116,130 100,194 122,155 148,133 161,134 155,159 146,186 154,196 177,186 202,145 230,76 247,43 243,62 224,114 198,196 215,163 239,143 260,131 270,136 252,155 222,166 243,174 264,193 281,192 309,163 339,107 358,58 355,42 342,54 320,108 305,160 306,186 317,197 338,187 359,160 377,129 366,164 360,186 368,197 386,191 409,163 425,132 411,195 428,166 454,138 471,131 475,140 460,179 459,193 472,196 499,177 528,145 550,131 568,136 562,150 538,177 518,190 505,188 506,169 525,147 550,132 573,128 557,183 536,244 518,266 508,260 515,238 542,209 576,187 614,174 654,153 690,133', '77,95 79,99 81,101', '382,98 384,102 386,104', '690,133 709,137 713,157 694,186 651,210 599,223 564,228'].map(curve);
-let ctx,box,indices,hello,endPos,pieces=[],cursor,virtual=0,pos=0,done=false,active=false,hover=null,dipping=false,prevX=0,lift=1,tilt=0;
+let tagline,hello,endPos,pieces=[],cursor,virtual=0,pos=0,done=false,active=false,hover=null,dipping=false,prevX=0,lift=1,tilt=0;
 function place(p,up=false){
  if(reduce)return;let x=p.x,y=p.y-scrollY;
  tilt=mix(tilt,Math.max(-9,Math.min(9,(x-prevX)*.58)),.28);prevX=x;lift=mix(lift,+up,.35);
  $('#pen').style.transform='translate('+x+'px,'+(y-lift*12)+'px) rotate('+(32+tilt)+'deg)';
  $('#pen svg').style.filter='drop-shadow('+(3+lift*4)+'px '+(3+lift*8)+'px '+(2+lift*4)+'px rgba(35,24,15,'+(.36-.15*lift)+'))'
 }
-const mapWord=p=>pt(box.x+p.x*box.w/760,box.y+p.y*box.h/300);
-function draw(i,t){let a=strokes[i],n=i===3?5:13,j=indices[i];if(!j&&i!==2)blob(ctx,a[0],.32*n,original);
-while(j+1<a.length&&a[j+1].cost<=t*a.at(-1).cost){nib(ctx,a[j],a[j+1],n,original);j++}
-if(j===a.length-1&&j!==indices[i]&&i!==2)blob(ctx,a[j],.23*n,original);
-indices[i]=j;return mapWord(a[j])}
 function lines(e){
  let rows=[];for(let g of e.querySelectorAll('.glyph')){let r=rect(g);if(!rows.length||Math.abs(rows.at(-1)[0].m-r.m)>r.h*.5)rows.push([]);rows.at(-1).push({...r,g})}
  return rows.map(row=>{let l=row[0],w=row.at(-1).x+row.at(-1).w-l.x,r=l.h*.13;
  return {length:w,point:t=>{let d=w*t,a=d/(1.15*r);return pt(l.x+d-.45*r*Math.sin(a),mix(l.m,row.at(-1).m,t)+r*Math.cos(a)-.3*r)},paint:t=>row.forEach(k=>k.g.classList.toggle('on',k.c<=l.x+w*t))}})
 }
 function fly(a,b,t){let p=lerp(a,b,t*t*(3-2*t));p.y-=28*Math.sin(Math.PI*t);return p}
-function finish(){if(done)return;done=true;hello.paint(1);strokes.forEach((_,i)=>draw(i,1));document.body.classList.add('ready');place(endPos,true);scrollPen()}
+function finish(){if(done)return;done=true;hello.paint(1);tagline.forEach(row=>row.paint(1));document.body.classList.add('ready');place(endPos,true);scrollPen()}
 function intro(ms){
  if(done)return;let a=pt(innerWidth+130,hello.point(0).y-95);
  function run(d,f,up){if(ms<d){place(f(ms/d),up);return true}ms-=d;a=f(1);return false}
  if(run(700,t=>fly(a,hello.point(0),t),true)||run(1100,t=>{hello.paint(t);return hello.point(t)}))return;
- for(let i=0;i<4;i++){if(run([450,280,220,200][i],t=>fly(a,mapWord(strokes[i][0]),t),true)||run([3300,350,120,1000][i],t=>draw(i,t)))return}
+ for(const row of tagline){
+  if(run(300,t=>fly(a,row.point(0),t),true)||run(row.length*3,t=>{row.paint(t);return row.point(t)}))return
+ }
  finish()
 }
 const icons={
@@ -378,9 +366,9 @@ function scrollPen(){
 }
 let pad,marks=[],drag=false;
 function resize(){
- box=rect($('#word'));ctx=canvas($('#word'),760,300);indices=[0,0,0,0];hello=lines($('#hello'))[0];endPos=mapWord(strokes[3].at(-1));
+ hello=lines($('#hello'))[0];tagline=lines($('#word'));endPos=tagline.at(-1).point(1);
  let r=rect($('#home'));pad=canvas($('#pad'),r.w,r.h);for(let m of marks){let f=p=>pt(p.x*r.w/m.w,p.y*r.h/m.h);nib(pad,f(m.a),f(m.b),8,m.col)}
- build();if(done){strokes.forEach((_,i)=>draw(i,1));render(pos);scrollPen()}
+ build();if(done){tagline.forEach(row=>row.paint(1));render(pos);scrollPen()}
 }
 let timer,init=false;
 addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(init)resize()},150)});
