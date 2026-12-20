@@ -1,8 +1,3 @@
-# __myWayToZenith__
-
-The portfolio of Karthik Gogisetty, Senior Machine Learning Engineer — laid out as a magazine
-issue rather than a conventional portfolio page.
-
 ## The idea
 
 A masthead, a cover, a numbered contents page, then six pieces of work presented as case-study
