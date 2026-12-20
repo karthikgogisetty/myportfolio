@@ -95,7 +95,7 @@ h2,h3{margin:0;color:var(--ink);font:600 clamp(42px,5vw,70px)/1.1 var(--hand)}h3
 body:has(.journal:hover) #pen{opacity:.1}
 </style>
 <nav class=fade><a class=brand href="#home">In the margins</a><div><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div><a href="#contact" class=pill>Let's talk <i class="arrow" aria-hidden="true"></i></a></nav>
-<header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><canvas id=word role=img aria-label="Karthik, handwritten"></canvas>
+<header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><canvas id=word role=img aria-label="inkling, handwritten"></canvas>
 <h1 class=fade></h1><p class=fade></p><div class="actions fade"><a href="#work" class=pill>See my work</a><a href="#contact" class="pill ghost">Let's talk <i class="arrow" aria-hidden="true"></i></a></div>
 <div class="hint fade"></div><button id=clear hidden>clear ✕</button>
 <button id=dip aria-label="Dip pen to change ink"><span>dip me <i class="arrow down" aria-hidden="true"></i></span><svg viewBox="0 0 100 100" aria-hidden="true"><defs>
@@ -153,7 +153,7 @@ const WORK=[
 const INK='#1b2560',palette=[INK,'#2343c4','#ff5a36','#1f6f54'], $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let color=INK;try{let c=localStorage.ink;if(palette.includes(c))color=c}catch{}
 const original=color;document.documentElement.style.setProperty('--ink',color);
-$('#hello').textContent="hi, i'm";$('h1').innerHTML=ME.headline;$('#home p').textContent=ME.subline;$('.hint').textContent=matchMedia('(pointer: coarse)').matches?'scroll down. the pen keeps writing ✎︎':'psst… draw anywhere up here, then scroll. the pen keeps going ✎︎';
+$('#hello').textContent="hi, i'm "+ME.name;$('h1').innerHTML=ME.headline;$('#home p').textContent=ME.subline;$('.hint').textContent=matchMedia('(pointer: coarse)').matches?'scroll down. the pen keeps writing ✎︎':'psst… draw anywhere up here, then scroll. the pen keeps going ✎︎';
 $('#about h2').textContent=ME.aboutHeading;$('#about p').textContent=ME.about;
 $('#skills').innerHTML=SKILLS.map(s=>'<span>'+s+'</span>').join('');
 $('#steps').innerHTML=STEPS.map((s,i)=>'<div class=row><div class=num>'+(i+1)+'</div><div class=desc><h3>'+s.title+'</h3><p class=reveal>'+s.line+'</p></div><div class=icon></div></div>').join('');
@@ -273,7 +273,7 @@ function curve(s){
  for(let j=1;j<=N;j++){let t=j/N,f=(a,b,c,d)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d))),p=pt(f(A.x,B.x,C.x,D.x),f(A.y,B.y,C.y,D.y)),q=out.at(-1),ang=Math.atan2(p.y-q.y,p.x-q.x);cost+=dist(q,p)*(1+9*Math.acos(Math.cos(ang-(last??ang))));last=ang;out.push({...p,cost})}}
  return out
 }
-const strokes=['28,205 53,173 80,100 103,49 90,111 65,204 82,151 120,111 150,95 133,126 90,157 120,171 144,203 164,192 185,162 218,132 232,140 218,160 196,181 175,191 174,173 193,148 221,133 239,130 225,175 224,195 243,188 260,160 273,130 283,124 281,146 296,130 312,128 318,140 335,136 348,109 370,62 354,121 339,173 341,194 357,194 380,175 402,125 428,61 437,49 423,104 392,197 410,163 436,137 452,133 448,151 438,184 443,196 462,190 486,161 504,131 495,155 485,183 490,195 511,189 537,161 563,110 589,53 596,50 578,103 551,197 567,163 594,144 619,131 630,134 617,152 581,166 602,172 625,193 644,201 667,191 695,169', '315,113 350,108 382,106', '510,102 512,105 514,107', '695,169 717,160 719,180 692,212 626,231 498,241 321,244 173,239 78,233'].map(curve);
+const strokes=['24,187 50,162 70,127 58,172 61,192 78,195 96,177 116,130 100,194 122,155 148,133 161,134 155,159 146,186 154,196 177,186 202,145 230,76 247,43 243,62 224,114 198,196 215,163 239,143 260,131 270,136 252,155 222,166 243,174 264,193 281,192 309,163 339,107 358,58 355,42 342,54 320,108 305,160 306,186 317,197 338,187 359,160 377,129 366,164 360,186 368,197 386,191 409,163 425,132 411,195 428,166 454,138 471,131 475,140 460,179 459,193 472,196 499,177 528,145 550,131 568,136 562,150 538,177 518,190 505,188 506,169 525,147 550,132 573,128 557,183 536,244 518,266 508,260 515,238 542,209 576,187 614,174 654,153 690,133', '77,95 79,99 81,101', '382,98 384,102 386,104', '690,133 709,137 713,157 694,186 651,210 599,223 564,228'].map(curve);
 let ctx,box,indices,hello,endPos,pieces=[],cursor,virtual=0,pos=0,done=false,active=false,hover=null,dipping=false,prevX=0,lift=1,tilt=0;
 function place(p,up=false){
  if(reduce)return;let x=p.x,y=p.y-scrollY;
