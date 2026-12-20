@@ -31,7 +31,7 @@ a,button{color:inherit;text-decoration:none;cursor:pointer}button{border:0;backg
 #home{height:max(720px,100svh);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;position:relative;user-select:none;padding-bottom:15px}
 #home>*:not(a,button,.actions){pointer-events:none}#pad,#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ink{z-index:3;overflow:hidden}
 #hello{font:600 38px var(--hand);transform:rotate(-2deg);color:var(--ink)}#word{max-width:92vw;text-align:center;text-wrap:balance;font:600 clamp(48px,8vw,108px)/1.05 var(--hand);color:var(--ink);padding:.35em 0;margin:-4px 0 8px;z-index:1}
-h1{font:400 clamp(32px,4vw,50px)/1.1 var(--serif);margin:0 16px;letter-spacing:-.025em}p{color:#6c675d;margin:12px 0 25px}.actions{display:flex;gap:12px}.hint,#clear,#dip span{position:absolute;bottom:28px;color:#6c675d;font:600 21px var(--hand)}#clear{right:20px;bottom:145px}#dip{position:absolute;width:94px;bottom:30px;right:5%;transform:rotate(6deg);filter:drop-shadow(5px 9px 5px #41290c36)}#dip span{white-space:nowrap;right:105%;bottom:43%;transform:rotate(-18deg);color:var(--ink)}#dip svg{display:block}
+h1{max-width:min(32ch,calc(100% - 40px));text-wrap:balance;font:400 clamp(32px,4vw,50px)/1.1 var(--serif);margin:0 16px;letter-spacing:-.025em}p{color:#6c675d;margin:12px 0 25px}.actions{display:flex;gap:12px}.hint,#clear,#dip span{position:absolute;bottom:28px;color:#6c675d;font:600 21px var(--hand)}#clear{right:20px;bottom:145px}#dip{position:absolute;width:94px;bottom:30px;right:5%;transform:rotate(6deg);filter:drop-shadow(5px 9px 5px #41290c36)}#dip span{white-space:nowrap;right:105%;bottom:43%;transform:rotate(-18deg);color:var(--ink)}#dip svg{display:block}
 #pen{position:fixed;pointer-events:none;z-index:6;left:0;top:0;will-change:transform}#pen svg{height:240px;position:absolute;bottom:0;transform:translateX(-50%);overflow:visible}
 .fade,.reveal{opacity:0;transform:translateY(10px);transition:opacity .55s,transform .55s}.ready .fade,.show{opacity:1;transform:none}.glyph{display:inline-block;opacity:0;filter:blur(1.5px);transform:translateY(3px);transition:.08s}.glyph.on{opacity:1;filter:none;transform:none}
 section{width:min(1080px,84%);margin:160px auto;scroll-margin-top:25vh}small{display:block;letter-spacing:.2em;font:bold 12px Satoshi;color:#6c675d;margin-bottom:15px}small:before{content:'✳';color:#ff5a36;margin-right:9px}
@@ -324,6 +324,7 @@ function circle(r,rx,ry,phase=1){let d='';for(let i=0;i<=112;i++){let a=Math.PI*
 function build(){
  let old=pieces;pieces=[];cursor=endPos;virtual=0;let svg=$('#ink');svg.replaceChildren();svg.style.height=document.body.offsetHeight+'px';
  let edge=innerWidth*.041;
+ move(pt(edge,rect($('#home')).h));
  write($('#about h2'),true,t=>all('#about .reveal').forEach(e=>e.classList.toggle('show',t>.35)),edge);
  let about=rect($('#about'));move(pt(about.x-22,about.y+80));write($('#process h2'),true,()=>{},edge);
  all('.row').forEach((row,i)=>{
