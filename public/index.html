@@ -94,8 +94,8 @@ h2,h3{margin:0;color:var(--ink);font:600 clamp(42px,5vw,70px)/1.1 var(--hand)}h3
 #pen{transition:opacity .18s}
 body:has(.journal:hover) #pen{opacity:.1}
 </style>
-<nav class=fade><a class=brand href="#home">Karthik Gogisetty</a><div><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div><a href="#contact" class=pill>Let's talk <i class="arrow" aria-hidden="true"></i></a></nav>
-<header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><canvas id=word role=img aria-label="portfolio, handwritten"></canvas>
+<nav class=fade><a class=brand href="#home">In the margins</a><div><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div><a href="#contact" class=pill>Let's talk <i class="arrow" aria-hidden="true"></i></a></nav>
+<header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><canvas id=word role=img aria-label="Karthik, handwritten"></canvas>
 <h1 class=fade></h1><p class=fade></p><div class="actions fade"><a href="#work" class=pill>See my work</a><a href="#contact" class="pill ghost">Let's talk <i class="arrow" aria-hidden="true"></i></a></div>
 <div class="hint fade"></div><button id=clear hidden>clear ✕</button>
 <button id=dip aria-label="Dip pen to change ink"><span>dip me <i class="arrow down" aria-hidden="true"></i></span><svg viewBox="0 0 100 100" aria-hidden="true"><defs>
@@ -153,7 +153,7 @@ const WORK=[
 const INK='#1b2560',palette=[INK,'#2343c4','#ff5a36','#1f6f54'], $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let color=INK;try{let c=localStorage.ink;if(palette.includes(c))color=c}catch{}
 const original=color;document.documentElement.style.setProperty('--ink',color);
-$('#hello').textContent="hi, i'm "+ME.name;$('h1').innerHTML=ME.headline;$('#home p').textContent=ME.subline;$('.hint').textContent=matchMedia('(pointer: coarse)').matches?'scroll down. the pen keeps writing ✎︎':'psst… draw anywhere up here, then scroll. the pen keeps going ✎︎';
+$('#hello').textContent="hi, i'm";$('h1').innerHTML=ME.headline;$('#home p').textContent=ME.subline;$('.hint').textContent=matchMedia('(pointer: coarse)').matches?'scroll down. the pen keeps writing ✎︎':'psst… draw anywhere up here, then scroll. the pen keeps going ✎︎';
 $('#about h2').textContent=ME.aboutHeading;$('#about p').textContent=ME.about;
 $('#skills').innerHTML=SKILLS.map(s=>'<span>'+s+'</span>').join('');
 $('#steps').innerHTML=STEPS.map((s,i)=>'<div class=row><div class=num>'+(i+1)+'</div><div class=desc><h3>'+s.title+'</h3><p class=reveal>'+s.line+'</p></div><div class=icon></div></div>').join('');
@@ -273,7 +273,7 @@ function curve(s){
  for(let j=1;j<=N;j++){let t=j/N,f=(a,b,c,d)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d))),p=pt(f(A.x,B.x,C.x,D.x),f(A.y,B.y,C.y,D.y)),q=out.at(-1),ang=Math.atan2(p.y-q.y,p.x-q.x);cost+=dist(q,p)*(1+9*Math.acos(Math.cos(ang-(last??ang))));last=ang;out.push({...p,cost})}}
  return out
 }
-const strokes=['14,212 40,190 62,140 72,116 69,170 64,232 59,284 66,236 71,176 76,146 96,122 122,119 137,142 131,176 107,197 80,192 98,202 130,200 160,178 180,126 160,121 148,150 154,189 178,203 202,189 208,152 196,124 181,122 195,131 222,124 240,106 246,126 263,117 268,146 266,200 284,196 302,166 316,96 322,44 316,108 313,170 319,198 340,202 358,182 376,128 394,62 392,38 378,42 371,84 369,152 366,222 360,282 374,270 381,236 386,206 404,199 426,182 446,124 426,122 414,150 419,189 442,203 465,189 470,152 459,124 445,122 459,131 486,124 506,96 526,56 528,36 515,36 505,66 502,126 502,182 510,200 530,200 548,180 560,148 566,120 564,162 566,196 584,203 604,186 622,124 602,121 590,150 595,189 618,203 641,189 646,152 635,124 621,122 636,130 668,124 700,112','296,96 318,92 343,90','563,85 566,90 569,95','700,112 726,140 724,180 706,224 640,248 480,258 300,256 150,250 70,244'].map(curve);
+const strokes=['28,205 53,173 80,100 103,49 90,111 65,204 82,151 120,111 150,95 133,126 90,157 120,171 144,203 164,192 185,162 218,132 232,140 218,160 196,181 175,191 174,173 193,148 221,133 239,130 225,175 224,195 243,188 260,160 273,130 283,124 281,146 296,130 312,128 318,140 335,136 348,109 370,62 354,121 339,173 341,194 357,194 380,175 402,125 428,61 437,49 423,104 392,197 410,163 436,137 452,133 448,151 438,184 443,196 462,190 486,161 504,131 495,155 485,183 490,195 511,189 537,161 563,110 589,53 596,50 578,103 551,197 567,163 594,144 619,131 630,134 617,152 581,166 602,172 625,193 644,201 667,191 695,169', '315,113 350,108 382,106', '510,102 512,105 514,107', '695,169 717,160 719,180 692,212 626,231 498,241 321,244 173,239 78,233'].map(curve);
 let ctx,box,indices,hello,endPos,pieces=[],cursor,virtual=0,pos=0,done=false,active=false,hover=null,dipping=false,prevX=0,lift=1,tilt=0;
 function place(p,up=false){
  if(reduce)return;let x=p.x,y=p.y-scrollY;
