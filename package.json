@@ -16,8 +16,8 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
+    "start": "python3 -m http.server 3000 --directory public",
+    "build": "mkdir -p build && cp public/index.html public/favicon.ico public/_redirects build/",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
