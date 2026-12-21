@@ -108,7 +108,7 @@ body:has(.journal:hover) #pen{opacity:.1}
 <path d="M24 14V32C24 46 76 46 76 32V14" fill="url(#glass)"/><ellipse cx="50" cy="16" rx="28" ry="12" fill="url(#glass)" stroke="#45423f"/><ellipse cx="50" cy="16" rx="22" ry="9" fill="#0b0c14"/><ellipse cx="50" cy="19" rx="20" ry="6" fill="var(--ink)"/><ellipse id="ring" cx="50" cy="19" rx="16" ry="4" fill="none" stroke="white" opacity="0"/><path d="M30 10Q45 2 65 7M34 19L44 16" stroke="white" fill="none" stroke-width="2"/></svg></button></header>
 <section id=about><small class=reveal>ABOUT ME</small><h2></h2><p class=reveal></p><div class=reveal id=skills></div></section>
 <section id=process><small>HOW I BUILD</small><h2>Explore, train, test, ship.</h2><div id=steps></div></section>
-<section id=work><small>SELECTED WORK</small><h2>Things I've made.</h2><p>My work spans computer vision, privacy, AI governance and cloud deployment.</p><p>Tap the controls to explore each project. The examples use simulated inputs and results.</p><div id=cards></div></section>
+<section id=work><small>SELECTED WORK</small><h2>Things I've made.</h2><p>My work spans computer vision, privacy, AI governance and cloud deployment.</p><p>Choose a sample to see a simulated result in your browser. The demos accept no uploads and send no documents or faces to an AI service. <a href="#demo-privacy"><u>Demo privacy and terms</u></a></p><div id=cards></div></section>
 <section id="travel">
 <small>TRAVEL · INDIA &amp; THAILAND</small>
 <h2>Where I’ve been.</h2>
@@ -123,7 +123,12 @@ body:has(.journal:hover) #pen{opacity:.1}
 <figure><div id="film" tabindex="0" aria-label="Thailand photos"></div><figcaption><button aria-label="Previous photo" onclick="turnPhoto(-1)">←</button><div aria-live="polite"><span id="location"></span><br><span id="counter"></span></div><button aria-label="Next photo" onclick="turnPhoto(1)">→</button></figcaption></figure>
 </div></div></section>
 <section id=contact><small>CONTACT</small><h2>What are you working on?</h2><a class=pill id=mail href="https://wa.me/916300683681" target="_blank" rel="noopener noreferrer">Say hi on WhatsApp <i class="arrow" aria-hidden="true"></i></a><div class=social></div></section>
-<dialog id="report" aria-label="Merchant details"><form method="dialog"><button>Close ×</button></form><small>SIMULATED REPORT</small><main></main></dialog><footer>© Karthik Gogisetty · Written in ink, built with Codex<a href="#home">scroll back up, the pen rewinds ↑</a></footer>
+<dialog id="report" aria-label="Merchant details"><form method="dialog"><button>Close ×</button></form><small>SIMULATED REPORT</small><main></main></dialog><section id="demo-privacy" aria-labelledby="privacy-title"><small>PORTFOLIO DEMOS</small><h3 id="privacy-title">Privacy and terms of use</h3>
+<p><strong>What happens when I select a sample?</strong> Your browser displays an example bundled with this page. The scan animation illustrates a workflow. It does not read files from your device, access your camera, create a face template or call an LLM. Changing samples or reloading clears the current result.</p>
+<p><strong>What is saved?</strong> If you change the ink colour, the page saves that preference in your browser until you clear this site’s data. The demos do not save your selections or create a personal scan history. The hosting service receives ordinary web requests to deliver and secure the site.</p>
+<p><strong>How may I use the examples?</strong> They illustrate engineering projects. Simulated results are unsuitable for identity verification, medical decisions or compliance decisions. Please keep identity documents and sensitive personal information out of email and WhatsApp enquiries.</p>
+<p><strong>What about client deployments?</strong> This notice covers the public portfolio. For a live service, consult the operator’s notice before providing data. Check which fields it processes and why, what reaches a model provider, who can access it, how long inputs, logs and backups are kept, and how to request deletion or withdraw consent where applicable.</p>
+<p>Portfolio privacy questions can reach me at <a href="mailto:karthikgogisetty@gmail.com"><u>karthikgogisetty@gmail.com</u></a>.</p></section><footer>© Karthik Gogisetty · Written in ink, built with Codex<a href="#demo-privacy">Privacy and terms</a><a href="#home">scroll back up, the pen rewinds ↑</a></footer>
 <svg id=ink aria-hidden=true></svg><div id=seal aria-hidden=true></div><div id=drop></div>
 <div id=pen aria-hidden=true><svg viewBox="0 0 44 300"><defs>
 <linearGradient id="navy"><stop stop-color="#02040e"/><stop offset=".14" stop-color="#101e39"/><stop offset=".26" stop-color="#344974"/><stop offset=".31" stop-color="#8191aa"/><stop offset=".37" stop-color="#33446a"/><stop offset=".55" stop-color="#0d1a38"/><stop offset=".84" stop-color="#030611"/><stop offset="1" stop-color="#26314a"/></linearGradient>
@@ -145,7 +150,7 @@ const WORK=[
 ['forgery-detection','Document Tampering','Flags suspicious regions for review, from digitally replaced amounts to physical alterations on paper.'],
 ['deepfake','Deepfake Detection','Mock attendance check: I try to clock in for a colleague using a face swap.'],
 ['document-ocr','Document OCR','Extracts structured fields across Southeast Asian scripts. Improved accuracy by 15% and cut latency by 8 seconds.'],
-['document-validation','Document Validation','Identifies the document type and edition with YOLOv8. Unrecognised layouts go to an LLM for a second look.'],
+['document-validation','Document Validation','Identifies the document type and edition with YOLOv8. The project uses an LLM to review unfamiliar layouts. This demo displays a preset result.'],
 ['agentgateway','AgentGateway','One entry point for requests to LLM deployments and MCP tools.'],
 ['mlops','MLOps','Takes models from evaluation to deployment and monitors how they perform on live traffic.'],
 ['dsl-generator','DSL Generator Bot','Turns plain-language instructions into orchestrator workflows. Cut configuration time by 70%.'],
