@@ -93,7 +93,11 @@ h2,h3{margin:0;color:var(--ink);font:600 clamp(42px,5vw,70px)/1.1 var(--hand)}h3
 @media(max-width:900px){nav div{gap:13px}.journal{grid-template-columns:1fr;gap:58px}.album{max-width:410px;width:100%;margin:auto}#places{min-height:190px}.atlas .switch button{font-size:13px}#places button{font-size:13px;padding:7px 9px}.mapPane{height:310px}#mapLabel{font-size:20px;bottom:1%}#travel{margin-top:155px}}
 #pen{transition:opacity .18s}
 body:has(.journal:hover) #pen{opacity:.1}
-#cards .project-note{padding:24px;min-height:0}#cards .project-note h3{margin-bottom:12px}.project-note summary{cursor:pointer;color:var(--ink);margin:8px 4px}
+.data-note{margin:14px 4px 0;border-top:1px solid #ded8cd;padding-top:10px;font-size:14px}
+.data-note summary{cursor:pointer;font-weight:700;color:var(--ink)}
+#cards .data-note p{margin:10px 0}
+.art:not(.playing) .pop,.art:not(.playing) .scan{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.art *{animation:none!important;opacity:1!important}}
 </style>
 <nav class=fade><a class=brand href="#home">In the margins</a><div><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div><a href="#contact" class=pill>Let's talk <i class="arrow" aria-hidden="true"></i></a></nav>
 <header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><div id=word>I teach machines to see</div>
@@ -127,7 +131,7 @@ body:has(.journal:hover) #pen{opacity:.1}
 <p><strong>What happens when I select a sample?</strong> Your browser displays an example bundled with this page. The scan animation illustrates a workflow. It does not read files from your device, access your camera, create a face template or call an LLM. Changing samples or reloading clears the current result.</p>
 <p><strong>What is saved?</strong> If you change the ink colour, the page saves that preference in your browser until you clear this site’s data. The demos do not save your selections or create a personal scan history. The hosting service receives ordinary web requests to deliver and secure the site.</p>
 <p><strong>How may I use the examples?</strong> They illustrate engineering projects. Simulated results are unsuitable for identity verification, medical decisions or compliance decisions. Please keep identity documents and sensitive personal information out of email and WhatsApp enquiries.</p>
-<p><strong>What about client deployments?</strong> This notice covers the public portfolio. For a live service, consult the operator’s notice before providing data. Check which fields it processes and why, what reaches a model provider, who can access it, how long inputs, logs and backups are kept, and how to request deletion or withdraw consent where applicable.</p>
+<p><strong>What about client deployments?</strong> This notice covers the public portfolio. For live scans, ask the operator which safeguards protect the data, including access restrictions and firewall rules, and whether a provider keeps copies or uses inputs for training. For a live service, consult the operator’s notice before providing data. Check which fields it processes and why, what reaches a model provider, who can access it, how long inputs, logs and backups are kept, and how to request deletion or withdraw consent where applicable.</p>
 <p>Portfolio privacy questions can reach me at <a href="mailto:karthikgogisetty@gmail.com"><u>karthikgogisetty@gmail.com</u></a>.</p></section><footer>© Karthik Gogisetty · Written in ink, built with Codex<a href="#demo-privacy">Privacy and terms</a><a href="#home">scroll back up, the pen rewinds ↑</a></footer>
 <svg id=ink aria-hidden=true></svg><div id=seal aria-hidden=true></div><div id=drop></div>
 <div id=pen aria-hidden=true><svg viewBox="0 0 44 300"><defs>
@@ -154,8 +158,12 @@ const WORK=[
 ['agentgateway','AgentGateway','One entry point for requests to LLM deployments and MCP tools.'],
 ['mlops','MLOps','Takes models from evaluation to deployment and monitors how they perform on live traffic.'],
 ['dsl-generator','DSL Generator Bot','Turns plain-language instructions into orchestrator workflows. Cut configuration time by 70%.'],
-['melanoma','Melanoma Classification','Studied melanoma classification in PyTorch using 3,000+ dermoscopic images and data augmentation.']
-].map(([id,name,line])=>({id,name,line,link:['deepfake','agentgateway','mlops'].includes(id)?null:'https://karthikgogisetty.com/work#'+id}));
+['melanoma','Melanoma Classification','Studied melanoma classification in PyTorch using 3,000+ dermoscopic images and data augmentation.'],
+ [null,'Organizational AI governance','I’m involved in how our organization governs AI use.'],
+ [null,'PII detection and masking','I work on detecting personally identifiable information and masking the sensitive parts.'],
+ [null,'Face match','I work on comparing two face images to assess whether they show the same person.'],
+ [null,'Single-tenant cloud deployments','I help deploy our solutions into each client’s own cloud infrastructure, with a dedicated environment for that client.']
+].map(([id,name,line])=>({id,name,line,link:!id||['deepfake','agentgateway','mlops'].includes(id)?null:'https://karthikgogisetty.com/work#'+id}));
 const INK='#1b2560',palette=[INK,'#2343c4','#ff5a36','#1f6f54'], $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let color=INK;try{let c=localStorage.ink;if(palette.includes(c))color=c}catch{}
 document.documentElement.style.setProperty('--ink',color);
@@ -169,7 +177,7 @@ const premises=[
 ['Residence','Residential property','Not applicable','No sign visible','No retail stock visible'],
 ['Office','Office building','Needs business details','No sign visible','No stock visible from outside']];
 const specimens=[
-['Digital edit','Physical edit'],['Face swap','AI generated'],['Extract fields','Show source'],['Passport','Driving licence'],['LLM request','MCP call'],['Deploy','Monitor'],['Instruction','Workflow'],['Original','Augmented']];
+['Digital edit','Physical edit'],['Face swap','AI generated'],['Extract fields','Show source'],['Passport','Driving licence'],['LLM request','MCP call'],['Deploy','Monitor'],['Instruction','Workflow'],['Original','Augmented'],['Public brief','Customer data'],['Detect','Mask'],['Same person','Different person'],['Client A','Client B']];
 const textAt=(x,y,str,size=17,col='#192947',weight=600)=>'<text x="'+x+'" y="'+y+'" font-family="Satoshi,sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+col+'">'+str+'</text>';
 const boxAt=(x,y,w,h,c,r=7)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
 const group=(n,str)=>'<g class="pop" style="--n:'+n+'">'+str+'</g>';
@@ -214,6 +222,47 @@ if(i===8){
  let lens='<circle r="82" fill="url(#skin)" stroke="#fffdf6" stroke-width="6"/><path d="M-42 -4Q-61 -37 -25 -39T14 -46Q22 -32 43 -27T45 12Q28 20 26 39T-15 42Q-23 30 -40 23T-42 -4" fill="url(#spot)"/>'+Array.from({length:50},(_,j)=>'<circle cx="'+Math.cos(j*7)*(j%38)+'" cy="'+Math.sin(j*7)*(j%37)+'" r="'+(j%4+1)+'" opacity=".32" fill="#401d1b"/>').join('');
  v='<g transform="translate(112 123)">'+lens+'</g><g transform="translate(316 123) scale(.73)"><g class="'+(b?'spin':'')+'" transform="rotate('+(b?115:0)+')">'+lens+'</g></g>'+textAt(81,235,'Source',16)+textAt(266,235,b?'Rotation':'Rescaled',16)+route('M205 123H240')
 }
+if(i===9){
+ bg='#e1e5f3';
+ v=boxAt(33,20,364,220,p)+textAt(55,55,'AI use request',23);
+ const checks=['Summarise a document',b?'Contains personal data':'Public information',b?'Pause for review':'Approved for this example'];
+ checks.forEach((label,j)=>{
+  const tone=b&&j>0?o:g;
+  v+=group(j*2,boxAt(55,75+j*50,320,40,tone+'14')+textAt(68,101+j*50,label,18,tone));
+ });
+}
+if(i===10){
+ bg='#dceee8';
+ v=boxAt(25,24,380,212,p)+textAt(46,60,'Contact record',22);
+ ['Ada','ada@example.com'].forEach((value,j)=>{
+  const y=82+j*58;
+  v+=textAt(46,y+24,j?'Email':'Name',17)+focus(136,y,240,36,b?g:o);
+  v+=group(2+j,boxAt(140,y+3,232,30,b?n:'#fff0dc')+textAt(150,y+25,b?['[NAME]','[EMAIL]'][j]:value,19,b?p:n));
+ });
+ v+=scan(36,357)+textAt(46,218,b?'2 fields masked':'2 sensitive fields found',17,g);
+}
+if(i===11){
+ bg='#182947';
+ for(const x of [115,315]){
+  const other=b&&x===315;
+  v+='<g transform="translate('+x+' 105)">'+boxAt(-76,-82,152,166,'#dfede9')+
+   '<path d="M-63 82 Q-54 28 0 34 Q54 28 63 82" fill="'+(x===115?g:'#486298')+'"/>'+
+   '<ellipse rx="'+(other?43:36)+'" ry="48" fill="#d99870"/>'+
+   '<path fill="#352c39" d="'+(other?'M-46 8 Q-60 -70 0 -58 Q58 -66 46 8 L32 -25 L-38 -25Z':'M-36 2 Q-52 -58 0 -55 Q45 -57 36 -4 L21 -33 Q0 -16 -30 -21Z')+'"/>'+
+   '<circle cx="-15" cy="-4" r="4"/><circle cx="15" cy="-4" r="4"/><path d="M-11 20 Q0 28 11 20" fill="none" stroke="#63392e" stroke-width="3"/>'+focus(-48,-60,96,116,g)+'</g>';
+ }
+ v+=scan(39,352)+group(3,textAt(125,232,b?'Different people':'Same person',22,p));
+}
+if(i===12){
+ bg=b?'#f5e4ce':'#d8eae8';
+ v=boxAt(22,25,386,210,p)+focus(30,33,370,194,b?o:g)+textAt(51,70,b?'Client B · Dedicated cloud':'Client A · Dedicated cloud',22);
+ v+=route('M102 132H330',b?o:g);
+ ['API','Model','Storage'].forEach((label,j)=>{
+  const x=48+j*116;
+  v+=group(j*2,boxAt(x,107,99,50,b?o:g)+textAt(x+15,138,label,17,p));
+ });
+ v+=group(5,textAt(52,201,'Deployment complete',18,g));
+}
 return '<svg viewBox="0 0 430 260" aria-hidden="true" style="background:'+bg+'">'+v+'</svg>'
 }
 function choose(i,b){
@@ -240,28 +289,34 @@ function choose(i,b){
 }
 $('#cards').innerHTML=WORK.map((w,i)=>'<article class="card reveal"><div class="art" id="art'+i+'" aria-live="polite"></div><div class="switch">'+(i?specimens[i-1]:premises.map(a=>a[0])).map((s,b)=>'<button type="button" onclick="choose('+i+','+b+')">'+(!i?'<span class="thumb p'+b+'"></span>':'')+s+'</button>').join('')+'</div><h3>'+w.name+'</h3><p>'+w.line+'</p>'+(!i?'<button class="details" onclick="report()">Inspect photo evidence ↗︎</button>':w.link?'<a target="_blank" rel="noopener" href="'+w.link+'">Read project notes ↗︎</a>':'')+'</article>').join('');
 WORK.forEach((w,i)=>choose(i,0));
-const currentProjects = [
- ['Organizational AI governance','I’m involved in how our organization governs AI use.'],
- ['PII detection and masking','I work on detecting personally identifiable information and masking the sensitive parts.'],
- ['Face match','I work on comparing two face images to assess whether they show the same person.'],
- ['Single-tenant cloud deployments','I help deploy our solutions into each client’s own cloud infrastructure, with a dedicated environment for that client.']
+const samplePrivacy = [
+ 'The shop images and merchant classifications are bundled examples. Opening the report displays the selected photo’s evidence locally.',
+ 'The invoice and both edits are illustrations. The scan highlights a preset area without reading your files.',
+ 'The portraits are preset examples. The demo never opens your camera or generates a face swap.',
+ 'The receipt fields are prewritten. No OCR service receives a document.',
+ 'The document layouts are illustrations. The LLM review described here applies to the project. This page sends no image or extracted text to a provider.',
+ 'The moving dot illustrates routing. No prompt, credentials or tool request leave this demo.',
+ 'Release status and latency are simulated. The chart reads no production traffic.',
+ 'The instruction and workflow are fixed examples. No prompt is submitted or executed.',
+ 'The illustration uses a generated shape. No medical photo is collected or evaluated.',
+ 'These policy decisions are hypothetical. The demo reads no organizational records and sends no prompt to a model.',
+ 'The name and email are fictional. Masking changes the display only. The original example remains in the page source.',
+ 'The faces are drawings. Results are preset, and the demo creates no biometric template or similarity score.',
+ 'The cloud environments are diagrams. This demo uses no client credentials, infrastructure or data.'
 ];
-for (const [title, description] of currentProjects) {
- const card=document.createElement('article');
- card.className='card reveal project-note';
- const heading=document.createElement('h3');
- heading.textContent=title;
- const copy=document.createElement('p');
- copy.textContent=description;
- card.append(heading,copy);
- if(title==='PII detection and masking'){
-  const sample=document.createElement('details');
-  sample.innerHTML='<summary>See a masking example</summary><p>Sample input<br>Contact Ada at ada@example.com.</p><p>Masked text<br>Contact [NAME] at [EMAIL].</p>';
-  card.append(sample);
+all('#cards article').forEach((card,i)=>{
+ const details=document.createElement('details');
+ details.className='data-note';
+ details.innerHTML='<summary>How this demo handles data</summary><p>'+samplePrivacy[i]+' Your selection stays in this page’s memory until you change it or reload. The demo saves no scan history.</p><a href="#demo-privacy">Privacy and terms ↗</a>';
+ card.append(details);
+});
+const artObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.isIntersecting) entry.target.classList.add('playing');
+  else entry.target.classList.remove('playing');
  }
- $('#cards').append(card);
-}
-
+});
+all('#cards .art').forEach(el=>artObserver.observe(el));
 function report(){
  const d=$('#report');d.querySelector('main').innerHTML=$('#art0 .values').outerHTML;d.showModal()
 }
