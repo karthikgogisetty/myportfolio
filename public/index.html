@@ -349,7 +349,7 @@ const xy=p=>p.x+','+p.y;
 function thread(b,side){
  let a=cursor,h=b.y-a.y,x=side??Math.max(12,Math.min(innerWidth-25,(a.x+b.x)/2)),y=a.y+h*.53,k=x<innerWidth/2?1:-1;
  if(!side&&h<270)y=a.y+h*.29;let d='M'+xy(a)+' C'+xy(pt(side??a.x+45,a.y+45))+' '+xy(pt(x-20*k,y-60))+' '+xy(pt(x,y));
- if(h>310)d+=' c'+[32*k,48,55*k,-28,17*k,-15]+' c'+[-12*k,4,-20*k,16,-17*k,29];
+ if(h>310&&!side)d+=' c'+[32*k,48,55*k,-28,17*k,-15]+' c'+[-12*k,4,-20*k,16,-17*k,29];
  path(d+' C'+xy(pt(x-23*k,y+Math.min(55,h*.18)))+' '+xy(pt(b.x-38,b.y-45))+' '+xy(b))
 }
 function write(e,connect=false,extra=()=>{},side){
@@ -361,7 +361,7 @@ function build(){
  let edge=innerWidth*.041;
  move(pt(edge,rect($('#home')).h));
  write($('#about h2'),true,t=>all('#about .reveal').forEach(e=>e.classList.toggle('show',t>.35)),edge);
- let about=rect($('#about'));move(pt(about.x-22,about.y+80));write($('#process h2'),true,()=>{},edge);
+ move(pt(edge,rect($('#about')).y+80));write($('#process h2'),true,()=>{},edge);
  all('.row').forEach((row,i)=>{
  let r=rect(row.querySelector('.num')),rad=r.w*.56;
  if(!i)move(pt(r.c+120,r.m-155));
@@ -370,10 +370,10 @@ function build(){
  let ic=rect(row.querySelector('.icon'));icons[STEPS[i].icon].forEach(d=>path(d,ic,ic.w/70));
  let rr=rect(row);move(pt(ic.c,rr.y+rr.h+6))
  });
- write($('#work h2'),true);let w=rect($('#work h2'));path('M'+w.x+' '+(w.y+w.h+6)+' q120 -10 '+Math.min(w.w,410)+' -3');
+ move(pt(edge,rect($('#work')).y-55));write($('#work h2'),true,()=>{},edge);let w=rect($('#work h2'));path('M'+w.x+' '+(w.y+w.h+6)+' q120 -10 '+Math.min(w.w,410)+' -3');
  all('.card').forEach(e=>{let x=e.offsetLeft+e.offsetWidth-28,y=e.offsetTop-14;path('M'+x+' '+y+' q7 6 11 16 q10 -23 28 -35',pt(0,0),1,t=>{e.classList.toggle('show',t>.05);if(t>0&&!e.style.color)e.querySelector('h3').style.color=e.style.color=color})});
- let cards=rect($('#cards'));move(pt(cards.c,cards.y+cards.h+24));write($('#travel h2'),true);
- let journal=rect($('.journal'));move(pt(journal.x-14,journal.y-12));move(pt(journal.x-14,journal.y+journal.h+22));write($('#contact h2'),true);
+ let cards=rect($('#cards'));move(pt(cards.c,cards.y+cards.h+24));move(pt(edge,rect($('#travel')).y-55));write($('#travel h2'),true,()=>{},edge);
+ let journal=rect($('.journal'));move(pt(journal.x-14,journal.y-12));move(pt(journal.x-14,journal.y+journal.h+22));move(pt(edge,rect($('#contact')).y-55));write($('#contact h2'),true,()=>{},edge);
  let b=rect($('#mail')),a=cursor,rx=b.w/2+16,ry=b.h/2+13;
  let target=pt(b.c+rx*.68,b.m-ry*.93);path('M'+xy(a)+' q40 26 '+xy(pt(target.x-a.x,target.y-a.y))+' l-3 -14 m3 14 l14 -6');circle(b,rx,ry);
  let h=pt(b.c+rx+8,b.m-10);path('M0 6 C-12 -9 -23 8 0 23 C23 5 9 -7 0 6',pt(h.x+13,h.y),.92);
@@ -389,7 +389,10 @@ function render(z){
  if(t>0){p=o.point(t);up=t===1||o.kind==='move'}
  }
  $('#seal').classList.toggle('land',z>=virtual-.1);
- if(!dipping&&!hover)place(p,up)
+ if(!dipping&&!hover){
+  $('#pen').style.visibility=scrollY>2 && (up || p.y>=rect($('#work')).y) ? 'hidden' : 'visible';
+  place(p,up)
+ }
 }
 function scrollPen(){
  if(!done||active)return;active=true;
@@ -407,6 +410,7 @@ function resize(){
  build();if(done){tagline.forEach(row=>row.paint(1));render(pos);scrollPen()}
 }
 let timer,init=false;
+new ResizeObserver(()=>{if(init)resize()}).observe($('#cards'));
 addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(init)resize()},150)});
 addEventListener('scroll',()=>{hover=null;$('nav').classList.toggle('scrolled',scrollY>30);if(init){finish();scrollPen()}});
 let mouse=null,follow=false;
