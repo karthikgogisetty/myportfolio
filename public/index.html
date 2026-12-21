@@ -374,7 +374,7 @@ function build(){
  all('.card').forEach(e=>{let x=e.offsetLeft+e.offsetWidth-28,y=e.offsetTop-14;path('M'+x+' '+y+' q7 6 11 16 q10 -23 28 -35',pt(0,0),1,t=>{e.classList.toggle('show',t>.05);if(t>0&&!e.style.color)e.querySelector('h3').style.color=e.style.color=color})});
  let cards=rect($('#cards'));move(pt(cards.c,cards.y+cards.h+24));move(pt(edge,rect($('#travel')).y-55));write($('#travel h2'),true,()=>{},edge);
  let journal=rect($('.journal'));move(pt(journal.x-14,journal.y-12));move(pt(journal.x-14,journal.y+journal.h+22));move(pt(edge,rect($('#contact')).y-55));write($('#contact h2'),true,()=>{},edge);
- let b=rect($('#mail')),a=cursor,rx=b.w/2+16,ry=b.h/2+13;
+ let b=rect($('#mail')),a=pt(cursor.x,b.y-38),rx=b.w/2+16,ry=b.h/2+13;
  let target=pt(b.c+rx*.68,b.m-ry*.93);path('M'+xy(a)+' q40 26 '+xy(pt(target.x-a.x,target.y-a.y))+' l-3 -14 m3 14 l14 -6');circle(b,rx,ry);
  let h=pt(b.c+rx+8,b.m-10);path('M0 6 C-12 -9 -23 8 0 23 C23 5 9 -7 0 6',pt(h.x+13,h.y),.92);
  let seal=$('#seal');seal.style.left=Math.min(innerWidth-seal.offsetWidth-9,h.x+41)+'px';seal.style.top=(h.y+(innerWidth<740?35:-23))+'px';
