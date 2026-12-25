@@ -107,7 +107,7 @@ function replay(){
  const end=view?india.list.length-1:stops.length;
  const start=performance.now();
  function tick(time){
-  const progress=reduce?end:Math.min(end,(time-start)/(view?850:2200));
+  const progress=reduce?end:Math.min(end,Math.max(0,time-start)/(view?850:2200));
   flight(progress);
   if(progress<end)flightFrame=requestAnimationFrame(tick);
  }
