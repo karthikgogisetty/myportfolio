@@ -98,7 +98,7 @@ body:has(.journal:hover) #pen{opacity:.1}
 #cards .data-note p{margin:10px 0}
 .art:not(.playing) .pop,.art:not(.playing) .scan{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.art *{animation:none!important;opacity:1!important}}
-</style><link rel="stylesheet" href="/studio/style.css">
+</style><link rel="stylesheet" href="/studio/style.css?v=3">
 <nav class=fade><a class=brand href="#home">In the margins</a><div><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div><a href="#contact" class=pill>Let's talk <i class="arrow" aria-hidden="true"></i></a></nav>
 <header id=home><canvas id=pad aria-hidden=true></canvas><div id=hello></div><div id=word>I teach machines to see</div>
 <h1 class=fade></h1><p class=fade></p><div class="actions fade"><a href="#work" class=pill>See my work</a><a href="#contact" class="pill ghost">Let's talk <i class="arrow" aria-hidden="true"></i></a></div>
@@ -112,7 +112,7 @@ body:has(.journal:hover) #pen{opacity:.1}
 <path d="M24 14V32C24 46 76 46 76 32V14" fill="url(#glass)"/><ellipse cx="50" cy="16" rx="28" ry="12" fill="url(#glass)" stroke="#45423f"/><ellipse cx="50" cy="16" rx="22" ry="9" fill="#0b0c14"/><ellipse cx="50" cy="19" rx="20" ry="6" fill="var(--ink)"/><ellipse id="ring" cx="50" cy="19" rx="16" ry="4" fill="none" stroke="white" opacity="0"/><path d="M30 10Q45 2 65 7M34 19L44 16" stroke="white" fill="none" stroke-width="2"/></svg></button></header>
 <section id=about><small class=reveal>ABOUT ME</small><h2></h2><p class=reveal></p><div class=reveal id=skills></div></section>
 <section id=process><small>HOW I BUILD</small><h2>Explore, train, test, ship.</h2><div id=steps></div></section>
-<section id=work><small>SELECTED WORK</small><h2>What could fool a model?</h2><p>Try a face swap, change an invoice total or see what happens when an AI tool gets a customer list.</p><p>Simulations run in your browser with built-in samples. <a href="#demo-privacy"><u>Demo privacy and terms</u></a></p><div id=cards></div></section>
+<section id=work><small>SELECTED WORK</small><h2>What could fool a model?</h2><p>Try a face swap, locate an edit on an ID or see what happens when an AI tool gets a customer list.</p><p>Simulations run in your browser with built-in samples. <a href="#demo-privacy"><u>Demo privacy and terms</u></a></p><div id=cards></div></section>
 <section id="travel">
 <small>TRAVEL</small>
 <h2>Where I’ve been.</h2>
@@ -331,4 +331,4 @@ $('#dip').onclick=()=>{
  }requestAnimationFrame(frame)
 };
 document.fonts.ready.then(()=>{resize();init=true;if(reduce||scrollY>1)return finish();let start=performance.now();function tick(now){intro(now-start);if(!done)requestAnimationFrame(tick)}requestAnimationFrame(tick)});
-</script><script src="/studio/projects.js"></script><script src="/studio/travel.js?v=2"></script></html>
+</script><script src="/studio/projects.js?v=3"></script><script src="/studio/travel.js?v=2"></script></html>

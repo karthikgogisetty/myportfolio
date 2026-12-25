@@ -48,3 +48,13 @@
 #places{min-height:0}
 #replay{display:block;margin:14px auto;font:600 16px Satoshi;color:var(--ink)}
 @media(max-width:740px){#cards{grid-template-columns:1fr;gap:54px}#work{width:90%}#cards .choices button{font-size:14px}}
+.identity{position:absolute;inset:5% 12% 20%;padding:4%;background:repeating-linear-gradient(115deg,#eef4ed,#eef4ed 3px,#e0ece6 4px);border-radius:3cqw;color:#142d43;box-shadow:0 8px 22px #10182644;font:600 3cqw Satoshi}
+.identity header{font-size:2.6cqw;letter-spacing:.12em;border-bottom:1px solid #38555b66;padding-bottom:2%}
+.portrait{position:absolute;left:5%;top:30%;width:24%;height:55%;background:radial-gradient(ellipse at 50% 33%,#526878 23%,transparent 24%),radial-gradient(ellipse at 50% 100%,#526878 40%,#c1d3d7 41%)}
+.fields{position:absolute;left:34%;right:5%;top:28%;line-height:1.85}
+.fields span{display:flex;justify-content:space-between;padding:0 3%}
+.found{background:#8cdcc3}
+.suspect{outline:2px solid #d24022;background:#ffe0ca}
+.passport.alternate .identity:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 77% 47%,white 8%,#ffffffee 14%,transparent 40%)}
+.receipt,.passport{background:linear-gradient(135deg,#53685f,#173634)}
+.shop.alternate .sample{background-position:left 28%;transform:scale(1.12)}
