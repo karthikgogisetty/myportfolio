@@ -1,0 +1,50 @@
+#cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:64px 38px;margin-top:70px}
+#cards .card{padding:0;background:none;border:none;box-shadow:none;transform:none}
+#cards .card:before{display:none}
+#cards h3{font:400 clamp(30px,3vw,42px)/1.06 var(--serif);margin:16px 0 9px}
+#cards p{font-size:16px;margin:0 0 20px;color:#47443f}
+#cards details{margin:auto 0 0}
+#cards details p{margin:10px 0}
+.choices{display:flex;border-bottom:1px solid #ccc3af;gap:22px}
+.choices button{color:#625c52;font:600 14px Satoshi;padding:14px 0;border-bottom:2px solid transparent}
+.choices button[aria-pressed=true]{color:var(--ink);border-color:currentColor}
+.preview{position:relative;isolation:isolate;container-type:inline-size;aspect-ratio:1.72;overflow:hidden;border-radius:14px;background:#16253a;color:white}
+.preview output{position:absolute;bottom:5%;left:4%;background:#101e31ed;border:1px solid #ffffff40;border-radius:6px;padding:1.5% 3%;font:600 3.3cqw Satoshi;animation:pop .4s .45s both}
+.sample,.paper,.pair,.pipeline,.chart{position:absolute;inset:0}
+.sample,.mask{background-image:url(samples.png);background-size:202% auto;background-position:left 11%}
+.receipt .sample{background-position:right 9%}
+.passport .sample{background-position:left 91%}
+.skin .sample{background-position:right 92%;height:100cqw;top:-21cqw;transition:rotate .6s}
+.skin.alternate .sample{rotate:90deg}
+.shop .sample{background-image:url(shop.png);background-position:left top}
+.swap .sample,.pair i{background-image:url(faces.png);background-size:202% auto;background-position:left 6%}
+.swap.alternate .sample{background-position:right 6%}
+.amount{position:absolute;top:44%;left:38%;color:#302314;font:700 4cqw monospace}
+.alternate .amount{background:#ffebca;outline:2px solid #df461d}
+.paper{inset:9% 12% 18%;background:#fffdf5;color:#25202a;padding:3% 6%;font:3.6cqw/1.2 monospace;rotate:-2deg;box-shadow:0 6px 25px #18120f50}
+.paper hr{border:0;border-top:1px dashed #998f7b}
+.pair{display:flex;gap:5%;align-items:center;justify-content:center;padding-bottom:7%;background:linear-gradient(120deg,#cec6b9,#95826b)}
+.pair div{width:43%;padding:3%;border-radius:3cqw;background:#fffef6;color:#182c43;font:700 3cqw Satoshi;text-align:center;rotate:-5deg;box-shadow:0 2px 12px #0003}
+.pair i{display:block;aspect-ratio:1;background-position:left bottom}
+.pair>i{width:40%;border-radius:50%;background-position:right bottom;border:3px solid white}
+.match.alternate i{outline:3px solid #39c999}
+.preview.playing:is(.shop,.match,.bill,.receipt,.passport,.swap,.mask):after{content:'';position:absolute;left:0;right:0;height:2px;background:#80ffda;box-shadow:0 0 12px #00ffbf;animation:beam 2s both;pointer-events:none}
+.pipeline,.chart{padding:6%;font:600 4cqw Satoshi;background:radial-gradient(ellipse at 80% 0,#32597d,transparent 70%),#13243c}
+.policy .pipeline{background:linear-gradient(125deg,#18483f,#0d2929)}
+.cloud .pipeline,.gateway.alternate .pipeline{background:linear-gradient(125deg,#484278,#181932)}
+.cloud.alternate .pipeline,.policy.alternate .pipeline{background:linear-gradient(125deg,#873f28,#331c24)}
+.pipeline div,.chart div{display:flex;align-items:center;margin-top:8%;height:35%}
+.pipeline span{background:#ffffff12;border:1px solid #ffffff59;border-radius:2cqw;padding:4% 2%;font:600 3cqw Satoshi}
+.pipeline i{flex:1;height:1px;background:#ffffff73;position:relative}
+.pipeline i:after{content:'';position:absolute;top:-3px;width:7px;height:7px;background:#99ffe3;border-radius:50%;animation:send 1.7s infinite}
+@keyframes send{from{left:0}to{left:95%}}
+.chart div{align-items:end;gap:1%;height:55%;margin-top:2%}
+.chart i{flex:1;background:#84e3c2;transform-origin:bottom;animation:grow .55s both}
+.alternate .chart i:nth-child(n+13){background:#ffa97f}
+@keyframes grow{from{transform:scaleY(0)}}
+.preview:not(.playing) *{animation-play-state:paused}
+#atlasMap{display:block;object-fit:contain}
+#mapLabel{bottom:0;right:0;background:#faf5e8;padding:2px 8px}
+#places{min-height:0}
+#replay{display:block;margin:14px auto;font:600 16px Satoshi;color:var(--ink)}
+@media(max-width:740px){#cards{grid-template-columns:1fr;gap:54px}#work{width:90%}#cards .choices button{font-size:14px}}

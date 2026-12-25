@@ -17,7 +17,7 @@
   },
   "scripts": {
     "start": "python3 -m http.server 3000 --directory public",
-    "build": "mkdir -p build && cp public/index.html public/favicon.ico public/_redirects build/",
+    "build": "mkdir -p build && cp public/index.html public/favicon.ico public/_redirects build/ && cp -R public/studio build/",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
