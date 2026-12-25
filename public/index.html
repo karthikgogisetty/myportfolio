@@ -278,10 +278,25 @@ function scrollPen(){
  if(pos!==target)requestAnimationFrame(step);else active=false
  }step()
 }
-let pad,marks=[],drag=false;
+let pad,marks=[],drag=false,fadeTimer;
+function refreshDrawing(){
+ clearTimeout(fadeTimer);
+ const now=performance.now();
+ const width=home.clientWidth,height=home.clientHeight;
+ pad.clearRect(0,0,width,height);
+ marks=marks.filter(mark=>now-mark.time<5000);
+ for(const mark of marks){
+  const scale=point=>pt(point.x*width/mark.w,point.y*height/mark.h);
+  pad.globalAlpha=clamp((mark.time+5000-now)/2000);
+  nib(pad,scale(mark.a),scale(mark.b),8,mark.col);
+ }
+ pad.globalAlpha=1;
+ $('#clear').hidden=!marks.length;
+ if(marks.length)fadeTimer=setTimeout(refreshDrawing,Math.max(33,marks[0].time+3000-now));
+}
 function resize(){
  hello=lines($('#hello'))[0];tagline=lines($('#word'));endPos=tagline.at(-1).point(1);
- let r=rect($('#home'));pad=canvas($('#pad'),r.w,r.h);for(let m of marks){let f=p=>pt(p.x*r.w/m.w,p.y*r.h/m.h);nib(pad,f(m.a),f(m.b),8,m.col)}
+ let r=rect($('#home'));pad=canvas($('#pad'),r.w,r.h);refreshDrawing()
  build();if(done){tagline.forEach(row=>row.paint(1));render(pos);scrollPen()}
 }
 let timer,init=false;
@@ -298,12 +313,12 @@ home.onpointerdown=e=>{if(e.pointerType==='touch'||e.button||e.target.closest('b
 home.onpointermove=e=>{
  if(!done||dipping||e.pointerType==='touch'||scrollY>2)return;
  hover=pt(e.pageX,e.pageY);
- if(drag){nib(pad,mouse,hover,8,color);marks.push({a:mouse,b:hover,w:home.clientWidth,h:home.clientHeight,col:color});mouse=hover;place(mouse);$('#clear').hidden=false}
+ if(drag){nib(pad,mouse,hover,8,color);marks.push({a:mouse,b:hover,w:home.clientWidth,h:home.clientHeight,col:color,time:performance.now()});if(marks.length===1)fadeTimer=setTimeout(refreshDrawing,3000);mouse=hover;place(mouse);$('#clear').hidden=false}
  else if(!follow)chase()
 };
 home.onlostpointercapture=home.onpointercancel=home.onpointerup=()=>{drag=false};
 home.onpointerleave=()=>{if(!drag){hover=null;mouse=null;if(done&&!dipping)render(pos)}};
-$('#clear').onclick=()=>{marks=[];pad.clearRect(0,0,home.clientWidth,home.clientHeight);$('#clear').hidden=true};
+$('#clear').onclick=()=>{marks=[];refreshDrawing()};
 $('#dip').onclick=()=>{
  if(!init||dipping)return;finish();dipping=true;
  let a=hover||endPos,r=rect($('#ring')),b=pt(r.c,r.m+2),start=performance.now(),changed=false;hover=null;
