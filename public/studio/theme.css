@@ -1,0 +1,81 @@
+:root{--ink:#b19aff;--paper:#090d19;--hand:ui-monospace,monospace;--serif:Satoshi,Arial,sans-serif;--line:#2b3146}
+body{background:var(--paper);color:#f5f6ff;font:500 17px/1.6 Satoshi,Arial,sans-serif}
+body:after,.card:before,.num,.icon,#menu{display:none}
+.fade,.reveal,#cards .card{opacity:1;transform:none;filter:none}
+nav{background:#090d19ed;backdrop-filter:blur(16px);padding:18px max(6%,(100% - 1140px)/2);border-bottom:1px solid #ffffff10}
+nav div{gap:30px;color:#c7cadd}
+.brand{font:900 25px Satoshi;letter-spacing:-1px}
+.brand:before,h2:before{content:'#';color:var(--ink);font-family:monospace;margin-right:.16em}
+nav a:hover,.social a:hover{color:var(--ink)}
+#home{width:88%;max-width:1140px;height:auto;min-height:min(940px,max(760px,95svh));padding:128px 0 85px;align-items:flex-start;text-align:left;margin:auto;user-select:text}
+#home>*{pointer-events:auto!important}
+#home:before{content:'';position:absolute;inset:0 -5vw;pointer-events:none;background:radial-gradient(ellipse at 72% 48%,#24235188,transparent 43%),radial-gradient(#888cff30 1px,transparent 1.2px) 0 0/35px 35px;mask-image:linear-gradient(to right,transparent 20%,black 80%,transparent);z-index:-1}
+#hello,small{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#a8b5cb;transform:none}
+#hello:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5fe1c2;margin-right:12px}
+#home h1{font:900 clamp(72px,8.3vw,114px)/.95 Satoshi,Arial,sans-serif;letter-spacing:-.067em;margin:24px 0;color:white}
+h1 span{color:var(--ink)}
+#word{font:700 clamp(24px,2.35vw,34px)/1.2 Satoshi,sans-serif;color:var(--ink);margin:6px 0;padding:0}
+#home #intro{max-width:min(48%,490px);font-size:18px;color:#b4bcd2;margin:12px 0 30px}
+.pill,.ghost,nav .pill{background:#14192a;color:white;border:1px solid #363e56;border-radius:8px;font:700 15px Satoshi;padding:14px 21px}
+.actions .pill:first-child,#mail{background:linear-gradient(110deg,#536aea,#7353de);border-color:#928afa}
+.pill:hover,.actions .pill:first-child:hover{background:#4938b3}
+nav .pill{padding:10px 18px}
+.portraitHero{position:absolute;width:34%;right:5%;aspect-ratio:1;margin:0;isolation:isolate}
+.portraitHero img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:50%;filter:grayscale(1);border:5px solid #111529}
+.orbit,.orbit i{position:absolute;border:1px solid #9385fa55;inset:-7%;border-radius:50%;animation:revolve 48s linear infinite;pointer-events:none}
+.orbit i:first-child{inset:-10%;animation-duration:80s;animation-direction:reverse}
+.orbit i:last-child{inset:5%;animation-duration:28s}
+.orbit:after,.orbit i:after{content:'';position:absolute;width:10px;height:10px;top:50%;left:-5px;border-radius:50%;background:#ac86ff;box-shadow:0 0 15px #a989ff}
+.orbit i:first-child:after{top:calc(50% - 5px);left:auto;right:-5px;background:#6fe2ce}
+.orbit i:last-child:after{top:-5px;left:50%;background:#788cff}
+@keyframes revolve{to{transform:rotate(360deg)}}
+section,#travel,#contact{width:88%;max-width:1140px;margin:115px auto;scroll-margin-top:105px}
+#work{margin-top:32px}
+h2,#contact h2{font:800 clamp(34px,4vw,54px)/1.14 Satoshi,sans-serif;letter-spacing:-.04em;color:white}
+small:before{display:none}
+p,#about p,#cards p,.choices button,#places button,.atlas .switch button,footer,footer a{color:#b7bfd0}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+#filters button,#skills span,#places button,.atlas .switch button{padding:9px 15px;border:1px solid #384058;border-radius:7px;font:600 14px Satoshi;background:#101728;color:#c5cbe2}
+#filters button[aria-pressed=true],#places button[aria-pressed=true],.atlas .switch button[aria-pressed=true]{background:#29244c;color:#d9ccff;border-color:#8e7bde}
+#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px;align-items:stretch}
+#cards .card{padding:0 0 20px;border:1px solid var(--line);border-radius:14px;background:#111727;box-shadow:none;overflow:hidden}
+#cards .card[hidden]{display:none}
+#cards .card:hover{border-color:#7366a9}
+#cards .card>*:not(.preview){margin-inline:19px}
+#cards h3{font:700 24px/1.15 Satoshi;letter-spacing:-.025em;color:white;margin-top:20px}
+#cards p{font:500 15px/1.55 Satoshi}
+.preview{border-radius:0}
+.choices,.data-note{border-color:var(--line)}
+#cards .choices button{font-size:13px}
+.data-note summary{font-size:13px}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:36px}
+#steps .row{display:block;width:auto;margin:0;padding:20px;border:1px solid var(--line);border-radius:10px}
+#steps h3{font:600 21px monospace;color:var(--ink)}
+#steps p{margin:12px 0;font:16px/1.55 Satoshi}
+#about p{font:18px/1.7 Satoshi;max-width:760px}
+#mapLabel{background:#141932;color:white;font:600 17px Satoshi;transform:none}
+.album figure{background:#141a2b;rotate:0deg;transform:none;border:1px solid var(--line);border-radius:12px}
+.album figure:before{display:none}
+.album figcaption,.album button,#counter{color:white;font:600 16px Satoshi}
+#contact{padding-bottom:20px}
+#mail{margin:32px auto}
+#demo-privacy{max-width:920px}
+#demo-privacy h3{font:700 26px Satoshi;color:white}
+.social,.social a,footer a{font:16px Satoshi}
+@media(max-width:980px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}nav div{gap:14px}}
+@media(max-width:740px){
+#menu{display:block;color:white;font:16px monospace;padding:10px}
+nav .pill{display:none}
+nav.open div{display:grid;position:absolute;inset:100% 0 auto;background:var(--paper);padding:20px 6%;gap:20px;border-bottom:1px solid var(--line)}
+nav{padding:14px 6%}
+#home{min-height:auto;padding:110px 0 70px}
+#home h1{font-size:clamp(54px,15vw,82px)}
+#home #intro{max-width:100%;font-size:16px}
+#hello{font-size:10px}
+.portraitHero{position:relative;order:5;width:68%;max-width:290px;margin:78px auto 25px;right:auto}
+.actions{flex-wrap:wrap}.pill{padding:12px 14px;font-size:14px}
+#cards{grid-template-columns:1fr}
+#filters button{font-size:13px;padding:8px}
+#about p{font-size:16px}
+#contact h2{font-size:30px}
+}

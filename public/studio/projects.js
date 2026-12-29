@@ -62,3 +62,23 @@ for(const [title,copy,type,left,right,first,second,privacy] of projects){
  $('#cards').append(card);
  projectObserver.observe(preview);
 }
+
+const categories = {
+  'All projects': projects.map(project => project[2]),
+  'AI systems': ['policy', 'gateway', 'ops', 'cloud'],
+  'Computer vision': ['shop', 'swap', 'match', 'skin'],
+  'Document AI': ['bill', 'mask', 'receipt', 'passport']
+};
+const projectCards = all('#cards article');
+for (const [label, types] of Object.entries(categories)) {
+  const filter = document.createElement('button');
+  filter.textContent = label;
+  filter.setAttribute('aria-pressed', label === 'All projects');
+  filter.onclick = () => {
+    all('#filters button').forEach(button => button.setAttribute('aria-pressed', button === filter));
+    projectCards.forEach((card, index) => {
+      card.hidden = !types.includes(projects[index][2]);
+    });
+  };
+  $('#filters').append(filter);
+}

@@ -128,7 +128,7 @@ function atlas(index){
  $('#mapLabel').textContent='';
  flight(0);
  if(inSight&&!played[view])replay();
- if(init)requestAnimationFrame(resize);
+
 }
 $('#replay').onclick=replay;
 atlas(0);
