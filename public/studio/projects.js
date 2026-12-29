@@ -1,84 +1,203 @@
-const projects = [
- ['AI Governance','Can this brief go to an AI tool? Swap a public announcement for a customer list and watch the decision change.','policy','Public brief','Customer list','Approved · Public material','Hold · Personal data','The policy and requests are fictional. No prompt reaches a model.'],
- ['AgentGateway','A chat model can write a reply. Looking up an order takes a tool. I route both requests through one gateway.','gateway','Draft a reply','Find an order','LLM · Draft ready','MCP · Order found','Both routes are simulated. No tool receives a request.'],
- ['ML Ops','I worked with our tech leads on a shared path from raw data to production. It connects data preparation, training and evaluation to deployment and monitoring.','ops','Training pipeline','Live monitoring','Evaluate before release','p95 latency · 316 ms','Pipeline stages and latency values are illustrative.'],
- ['Merchant Intelligence','I led Shop AI. It combines multiple photos of one business to answer ten questions, from “Is this a photo of a screen?” to “What does this shop sell?” I also benchmarked and deployed multimodal models for shop analysis.','shop','Check photos','Business profile','Storefront · Clear · Live capture','Tara Mart · Grocery · MCC 5411','This example uses a single fictional store. The outputs are preset.'],
- ['Deepfake Detection','Could a face swap clock me in for work? Compare the original photo with the altered one.','swap','Original','Face swap','Original photo','Simulated swap · Review','The two portraits are preloaded. The demo never opens your camera.'],
- ['Face Match','My card photo and a sunny-day selfie look different. Would they pass the same identity check?','match','Compare','Show result','Sample ID + simulated selfie','Simulated result · Match','The selfie is AI-generated. No biometric template or real match score is created.'],
- ['Document Tampering','For Indonesia and the Philippines, I worked on pinpointing altered regions across 14 ID types. We also checked whether a submission was a screenshot, a photocopy or a physical card.','bill','Submitted ID','Locate edit','Inspect the date of birth','Possible edit · Date of birth','The highlighted field is a simulated edit on a fictional card.'],
- ['Document PII Masking','I built a system that finds sensitive fields on identity cards and masks them before the image goes into storage or moves to another service.','mask','Find fields','Mask fields','Name and ID number detected','Redacted copy · 2 fields masked','Redaction here is visual only. The fictional values remain in the page source.'],
- ['Document OCR','Our team built OCR that extracts the fields each client needs across languages and document formats. Try pulling just the name and expiry date from this sample.','receipt','Source ID','Extract fields','Select name and expiry','Ana Reyes · 18 Sep 2030','The field values are preset. No OCR service receives an image.'],
- ['Document Validation','I worked on an object detection API that identifies international document layouts. A separate acceptability check catches issues like glare over a field before OCR.','passport','Clear capture','Flash glare','Layout detected · Fields visible','Glare over text · Retake photo','The glare is simulated. No image or extracted text reaches an LLM.'],
- ['Single-Tenant Deployments','I help clients run our software inside their own cloud. Switch tenants to see where each request stays.','cloud','Client A','Client B','A · Dedicated environment','B · Dedicated environment','The diagram uses fictional environments and no client credentials.'],
- ['Melanoma Detection','If I rotate the same skin image, should the prediction change? I explored that question while training on over 3,000 images.','skin','Original','Rotate','Illustrative image','Same sample · Rotated 90°','This image is synthetic. The demo makes no medical assessment.']
+const systems = [
+ {
+  title:'AI Governance',intro:'Who can use a model, which tools can it call, and what leaves the organisation? Follow a support request through AgentGateway.',
+  source:'https://agentgateway.dev/docs/kubernetes/latest/documentation/mcp/tool-access/',
+  options:['Read an order','Attempt a refund','Send raw PII'],
+  steps:[
+   ['LLM application','A support agent asks for help with order 042. The app attaches the user’s identity and a trace ID.'],
+   ['AgentGateway','Verify the token issuer, audience and expiry. Map the caller to the support role. Reject invalid credentials before routing.'],
+   ['Data policy','Remove unnecessary identifiers. Only the order reference and task are needed for this lookup.'],
+   ['Model route','Apply the approved model list and token budget. The model proposes a tool call. It has no direct connection to the order database.'],
+   ['MCP permission','Check the requested tool against the support role. Validate its arguments and restrict the order lookup to the caller’s tenant.'],
+   ['Orders MCP server','Call orders.read with scoped credentials. Return only the permitted order status to the application.'],
+   ['Output check','Filter the response before showing it to the support agent. The example returns “dispatched”.'],
+   ['Audit & review','Record the trace ID, policy version, tool, decision and duration. Review denial patterns without copying the prompt into logs.']
+  ]
+ },
+ {
+  title:'MLOps',intro:'A spike in unreadable IDs starts the next training cycle. I worked with our tech leads to connect production signals, dataset versions, model runs and releases.',
+  source:'https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning',
+  options:['GCP release','AWS release','Failed evaluation'],
+  steps:[
+   ['Production signals','Group review outcomes by model version, document type and capture conditions. A cluster of glare-related failures becomes a sampling request.'],
+   ['Collect examples','Use approved references to collect representative failures and successful controls. Check permissions, remove duplicates and separate the holdout set.'],
+   ['Label & review','Annotators mark glare and unreadable regions in CVAT or Label Studio. A reviewer resolves disagreements before export.'],
+   ['EDA & DVC','Explore class balance and image quality. Check train/test overlap and commit the DVC dataset pointer alongside the training code.'],
+   ['Train & track','Track the dataset revision, code commit, parameters and metrics in an experiment run. Compare glare recall against the current model.'],
+   ['Evaluation gate','Compare quality on each document slice and latency against the release criteria. Register a versioned model only after the checks pass.'],
+   ['Service integration','Package the preprocessing and model together. Add structured application events with version, trace ID, latency and result codes.'],
+   ['Canary release','Deploy the candidate to a small traffic share. Keep the previous revision available for rollback.'],
+   ['Observe & resample','Compare error rates, latency and review outcomes. Investigate new clusters and send approved cases back to data collection.']
+  ]
+ },
+ {
+  title:'Single-Tenant Deployments',intro:'I help deploy solutions inside a client’s own cloud. Follow a request across the private network, application, model and storage boundaries.',
+  source:'https://docs.cloud.google.com/vpc/docs/private-service-connect-deployments',
+  options:['GCP project','AWS account'],
+  steps:[
+   ['Client boundary','Provision a dedicated client project and VPC. Scope service accounts and network rules to that environment.','Provision a dedicated client account and VPC. Restrict runtime roles and security groups to that account.'],
+   ['Private entry','A consumer endpoint reaches the service attachment through Private Service Connect. An internal load balancer routes requests.','An interface endpoint reaches a PrivateLink endpoint service backed by a Network Load Balancer.'],
+   ['API workload','A GKE workload authenticates the caller, validates the request schema and issues a trace ID.','An EKS workload authenticates the caller, validates the request schema and issues a trace ID.'],
+   ['Inference','Private worker nodes fetch an approved model revision from Cloud Storage using Workload Identity Federation for GKE.','Private workers fetch the pinned model from S3 through a VPC endpoint using an EKS Pod Identity role.'],
+   ['Data controls','A dedicated bucket uses client-managed Cloud KMS keys. Apply the agreed lifecycle policy separately to inputs and outputs.','A dedicated S3 bucket uses an AWS KMS key. Apply separate lifecycle rules to input and output prefixes.'],
+   ['Operations','Cloud Logging and Monitoring receive filtered events. A deployment identity rolls out signed artifacts from Artifact Registry.','CloudWatch receives filtered events. A dedicated deployment role promotes signed images from ECR.']
+  ]
+ }
 ];
-
-function scene(type, alternate) {
- const routes = {
-  policy: [alternate?'customers.csv':'release-notes.pdf','Policy check',alternate?'Review':'Allow'],
-  gateway: ['Request','Gateway',alternate?'Order tool':'Model'],
-  cloud: ['API','Model','Storage']
- };
- if(routes[type]) return '<div class="pipeline"><strong>'+({policy:'AI usage policy',gateway:'Request trace',cloud:alternate?'Client B / cloud':'Client A / cloud'})[type]+'</strong><div>'+routes[type].map(label=>'<span>'+label+'</span>').join('<i></i>')+'</div></div>';
- if(type==='ops'&&!alternate) return '<div class="pipeline"><strong>Model development</strong><div><span>Prepare data</span><i></i><span>Train</span><i></i><span>Evaluate</span></div></div>';
- if(type==='ops') return '<div class="chart">Response time · last 15 min<div>'+[21,26,20,29,31,23,28,32,25,20,29,26,33,31,26,25,22,30,24,26].map((h,i)=>'<i style="height:'+(alternate&&i>11?h*2.9:h)+'%;animation-delay:'+i*35+'ms"></i>').join('')+'</div></div>';
- if(type==='match') return '<div class="pair"><div><i></i>Karthik Gogisetty</div><i></i></div>';
- if(['bill','mask','receipt','passport'].includes(type)){
-  const masked=type==='mask'&&alternate;
-  const edited=type==='bill'&&alternate;
-  const extracted=type==='receipt'&&alternate;
-  return `<div class="identity">
-    <header>IDENTITY CARD · SAMPLE</header>
-    <div class="portrait"></div>
-    <div class="fields">
-      <span class="${extracted?'found':''}">Name <b>${masked?'████████':'Ana Reyes'}</b></span>
-      <span class="${edited?'suspect':''}">Birth date <b>12 May 1994</b></span>
-      <span>ID number <b>${masked?'████████':'DEMO 042'}</b></span>
-      <span class="${extracted?'found':''}">Expiry <b>18 Sep 2030</b></span>
-    </div>
-  </div>`;
- }
- return '<div class="sample"></div>';
-}
-const projectObserver=new IntersectionObserver(entries=>{
- for(const entry of entries) entry.target.classList.toggle('playing',entry.isIntersecting);
-});
-for(const [title,copy,type,left,right,first,second,privacy] of projects){
+function buildSystem(system){
  const card=document.createElement('article');
- card.className='card reveal';
- card.innerHTML='<div class="preview '+type+'" aria-live="polite"></div><div class="choices"><button>'+left+'</button><button>'+right+'</button></div><h3>'+title+'</h3><p>'+copy+'</p><details class="data-note"><summary>How this demo handles data</summary><p>'+privacy+' Your choice stays in the page until you switch or reload. No scan history is saved.</p><a href="#demo-privacy">Privacy and terms ↗</a></details>';
- if(type==='shop'){
-  card.querySelector('.data-note').insertAdjacentHTML('beforebegin','<details class="data-note"><summary>See the ten Shop AI checks</summary><p>Capture checks cover the premises, blur and whether the image came from a live scene. Sign checks cover visibility, board type, local-language text and English translation. Inventory, a billing counter and the merchant category code complete the profile.</p></details>');
+ card.className='card system';
+ card.innerHTML='<h3>'+system.title+'</h3><p>'+system.intro+'</p><div class="modes"></div><div class="flowchart"></div><div class="explain" aria-live="polite"></div><div class="walk"><button>← Back</button><button>Next step →</button></div>';
+ let scenario=0,step=0;
+ const modes=card.querySelector('.modes'),flow=card.querySelector('.flowchart');
+ const [back,next]=card.querySelectorAll('.walk button');
+ const governance=system===systems[0],ops=system===systems[1];
+ if(ops){
+  const loop=document.createElement('button');
+  loop.className='loop';
+  loop.textContent='↺ Review recurring errors → Collect new examples';
+  loop.onclick=()=>{step=1;draw()};
+  flow.after(loop);
  }
- const preview=card.querySelector('.preview');
- const buttons=card.querySelectorAll('button');
- function select(index){
-  preview.classList.toggle('alternate',!!index);
-  preview.innerHTML=scene(type,index)+'<output>'+(index?second:first)+'</output>';
-  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
- }
- buttons.forEach((button,i)=>button.onclick=()=>select(i));
- select(0);
- $('#cards').append(card);
- projectObserver.observe(preview);
-}
 
-const categories = {
-  'All projects': projects.map(project => project[2]),
-  'AI systems': ['policy', 'gateway', 'ops', 'cloud'],
-  'Computer vision': ['shop', 'swap', 'match', 'skin'],
-  'Document AI': ['bill', 'mask', 'receipt', 'passport']
-};
-const projectCards = all('#cards article');
-for (const [label, types] of Object.entries(categories)) {
-  const filter = document.createElement('button');
-  filter.textContent = label;
-  filter.setAttribute('aria-pressed', label === 'All projects');
-  filter.onclick = () => {
-    all('#filters button').forEach(button => button.setAttribute('aria-pressed', button === filter));
-    projectCards.forEach((card, index) => {
-      card.hidden = !types.includes(projects[index][2]);
-    });
-  };
-  $('#filters').append(filter);
+ function draw(){
+  const nodes=system.steps.map(([label,description,aws])=>[label,scenario===1&&aws?aws:description]);
+  let denied=-1;
+  if(governance&&scenario===1){
+   nodes[0][1]='A support agent asks to refund order 042. The application sends a request under a read-only support identity.';
+   nodes[4]=['Refund denied','The requested orders.refund tool requires a finance role. AgentGateway denies the call before the MCP server receives it.'];
+   denied=4;
+  }
+  if(governance&&scenario===2){
+   nodes[0][1]='A user pastes a customer record containing a raw ID number into a support request.';
+   nodes[2]=['PII blocked','The input policy rejects raw identifiers. No prompt reaches a model and no MCP tool runs.'];
+   denied=2;
+  }
+  if(ops){
+   nodes[7][0]=scenario===1?'AWS · EKS':'GCP · GKE';
+   nodes[7][1]=(scenario===1?'Promote the image from ECR to EKS. ':'Promote the image from Artifact Registry to GKE. ')+nodes[7][1];
+   nodes[8][1]=(scenario===1?'Use CloudWatch or routed logs in Kibana. ':'Use Cloud Logging and Monitoring (formerly Stackdriver) or routed logs in Kibana. ')+nodes[8][1];
+   if(scenario===2){
+    nodes[5]=['Release held','Glare recall improved, but false positives rose on clear images. Keep the current version live and collect hard negatives.'];
+    denied=5;
+   }
+  }
+  if(denied>=0){
+   if(governance)nodes.splice(denied+1,nodes.length-denied-2);
+   else nodes.splice(denied+1);
+  }
+  flow.replaceChildren();
+  nodes.forEach(([label],i)=>{
+   const node=document.createElement('button');
+   node.textContent=label;
+   node.setAttribute('aria-pressed',i===step);
+   node.classList.toggle('blocked',i===denied);
+   node.onclick=()=>{step=i;draw();flow.children[i].focus({preventScroll:true})};
+   flow.append(node);
+  });
+  [...modes.children].forEach((button,i)=>button.setAttribute('aria-pressed',scenario===i));
+  card.querySelector('.explain').textContent=nodes[step][1];
+  back.disabled=step===0;
+  const last=step===nodes.length-1;
+  next.textContent=last?(ops?'↺ Collect new examples':'Restart ↺'):'Next step →';
+  next.onclick=()=>{step=last?(ops?1:0):step+1;draw()};
+ }
+ system.options.forEach((name,index)=>{
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>{scenario=index;step=0;draw()};
+  modes.append(button);
+ });
+ back.onclick=()=>{if(step>0){step--;draw()}};
+ draw();
+ addNote(card,'Illustrative architecture. No cloud account, model or tool is contacted.',system.source,'Architecture reference');
+ if(system===systems[2])card.querySelector('details').insertAdjacentHTML('beforeend',' · <a href="https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/full-stack-isolation.html">AWS isolation reference ↗</a>');
+ return card;
 }
+function addNote(card,text,url,label){
+ const note=document.createElement('details');
+ note.className='data-note';
+ note.innerHTML='<summary>Demo privacy &amp; sources</summary><p>'+text+' Selections stay in this page. No scan history is saved.</p>'+(url?'<a href="'+url+'" target="_blank" rel="noopener">'+label+' ↗</a> · ':'')+'<a href="#demo-privacy">Privacy and terms</a>';
+ card.append(note);
+}
+const examples=[
+ ['Merchant Intelligence','shop','I led Shop AI. It combines merchant photos to check image quality, capture authenticity, signage, inventory and business type. Here’s one shop in Vasai.',['Signboard','Inventory','MCC'],['Vardhman’s Super Mart','Packaged goods and sacks','Suggested MCC 5411 · Grocery'],'Photo by Renzilde, displayed with illustrative overlays. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. <a href="https://www.visa.com/vcom-assets/content/dam/VCOM/download/merchants/visa-merchant-data-standards-manual.pdf">Visa MCC manual</a>.','https://commons.wikimedia.org/wiki/File:Kirana_shop.jpg','Original shop photo'],
+ ['Deepfake Detection','swap','A face swap can preserve the background and expression. Move the divider across the face to compare the original and the simulated swap.',['Original','Compare','Swap'],['Original portrait','Drag to compare','Simulated swap'],'Preloaded portraits. DF40 is a research reference. This pair is a portfolio example.','https://github.com/YZY-stack/DF40','DF40 benchmark'],
+ ['Face Match','match','Same person, different lighting and pose. Compare my sample ID portrait with an AI-generated selfie.',['Pair','Align','Result'],['ID and simulated selfie','Align eye positions','Illustrative match'],'These are my portfolio portraits. The browser creates no biometric template.'],
+ ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','Heatmap','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Known edit region','Illustrative employer rule'],'The overlay marks a known synthetic edit, not a model score. HRA uses a fictional payroll policy.'],
+ ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample identity card','Name and ID located','Name and ID obscured'],'The page visually hides fictional values. They remain in the sample source.'],
+ ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities'],['Read the document','Extracted text','Named entities'],'Preset OCR and NLP output. The example uses fictional fields.'],
+ ['Document Identification','passport','Which document is this? Combine title words, field layout and machine-readable patterns to choose the right extraction workflow.',['Passport','ID card'],['Passport · Title and MRZ','ID card · Title and layout'],'These are synthetic document templates. Classification describes the type, not authenticity.'],
+ ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
+];
+function visual(type,index){
+ if(type==='shop')return '<div class="store"><i></i></div>';
+ if(type==='swap')return '<div class="wipe"><div></div></div>'+(index===1?'<input aria-label="Compare face swap" type="range" value="50">':'');
+ if(type==='match')return '<div class="pair"><div><i></i>Karthik Gogisetty</div><i></i></div>';
+ if(type==='skin')return '<div class="lesion"><img src="/studio/lesion.jpg" alt="Dermoscopy image ISIC 0000004"><img src="/studio/lesion-mask.png" alt="Reference segmentation mask"></div>';
+ if(type==='passport')return '<div class="document"><img src="/studio/'+(index?'specimen':'passport')+'.png" alt="Fictional document"><i></i><b>'+(index?'IDENTITY CARD + ID fields':'PASSPORT + two MRZ lines')+'</b></div>';
+ if(type==='bill'&&index===4)return '<div class="pay">Basic pay ₹50,000<br>Policy · 40% of basic pay<br>Expected HRA ₹20,000<br>Listed HRA ₹24,000<br><b>Review ₹4,000 difference</b></div>';
+ if(type==='receipt'&&index)return '<div class="entities">'+[['PERSON','Ana Reyes'],['ADDRESS','8 Lake Road, Pune'],['DATE','12 May 1994']].map(([key,value],i)=>'<div style="animation-delay:'+i*.25+'s">'+(index===2?'<b>'+key+'</b>':'')+value+'</div>').join('')+'</div>';
+ const hide=type==='mask'&&index===2;
+ const changed=type==='bill'&&index;
+ return '<div class="spec"><div><b>'+ (hide?'██████':'Ana Reyes')+'</b><span>8 Lake Road, Pune</span><em>'+(changed?'12 May 1991':'12 May 1994')+'</em><b>'+(hide?'██████':'DEMO 042')+'</b></div></div>';
+}
+function buildExample([title,type,copy,labels,results,privacy,url,source]){
+ const card=document.createElement('article');
+ card.className='card';
+ card.innerHTML='<div class="preview '+type+'" aria-live="polite"></div><div class="choices"></div><h3>'+title+'</h3><p>'+copy+'</p>';
+ const preview=card.querySelector('.preview'),buttons=card.querySelector('.choices');
+ function choose(index){
+  preview.dataset.state=index;
+  preview.innerHTML=visual(type,index)+'<output>'+results[index]+'</output>';
+  const slider=preview.querySelector('input');
+  if(slider)slider.oninput=()=>preview.style.setProperty('--split',slider.value+'%');
+  preview.style.removeProperty('--split');
+  [...buttons.children].forEach((button,i)=>button.setAttribute('aria-pressed',index===i));
+ }
+ labels.forEach((label,index)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>choose(index);
+  buttons.append(button);
+ });
+ choose(0);
+ if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The heatmap marks the pixels covered by the simulated date edit. The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
+ if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
+ if(['bill','receipt','mask','passport'].includes(type)){
+  privacy+=' Templates adapted from QuickSign DocXPand. <a href="/studio/docxpand-license.txt">MIT license</a>.';
+  url='https://github.com/QuickSign/docxpand';
+  source='DocXPand templates';
+ }
+ addNote(card,privacy,url,source);
+ return card;
+}
+const groups=['AI systems','Computer vision','Document AI'];
+function appendProject(card,group){
+ card.dataset.group=group;
+ $('#cards').append(card);
+}
+appendProject(buildSystem(systems[0]),groups[0]);
+appendProject(buildSystem(systems[1]),groups[0]);
+for(const example of examples){
+ if(example[1]==='skin')appendProject(buildSystem(systems[2]),groups[0]);
+ appendProject(buildExample(example),['bill','mask','receipt','passport'].includes(example[1])?groups[2]:groups[1]);
+}
+for(const label of ['All projects',...groups]){
+ const filter=document.createElement('button');
+ filter.textContent=label;
+ filter.setAttribute('aria-pressed',label==='All projects');
+ filter.onclick=()=>{
+  all('#filters button').forEach(button=>button.setAttribute('aria-pressed',button===filter));
+  all('#cards article').forEach(card=>card.hidden=label!=='All projects'&&card.dataset.group!==label);
+ };
+ $('#filters').append(filter);
+}
+function openPrivacy(){
+ if(location.hash==='#demo-privacy')$('#demo-privacy details').open=true;
+}
+addEventListener('hashchange',openPrivacy);
+document.addEventListener('click',event=>{
+ if(event.target.closest('a[href="#demo-privacy"]'))$('#demo-privacy details').open=true;
+});
+openPrivacy();
