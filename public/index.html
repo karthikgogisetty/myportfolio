@@ -70,7 +70,6 @@ h2,h3{margin:0;color:var(--ink);font:600 clamp(42px,5vw,70px)/1.1 var(--hand)}h3
 
 
 .faces{position:absolute;inset:0;background:#192947}
-.faces:before{content:'';position:absolute;inset:0 0 14% 0;background:url("/studio/faces.png") center top/100% 200% no-repeat}
 .faces.generated:before{background-position:center bottom}
 #art2 .faces span{display:grid;place-items:center;inset:auto auto 0 0;width:50%;height:14%;border-radius:0;padding:0;background:#172849;font:700 12px Satoshi}
 #art2 .faces span+span{left:50%;background:#923e26}
@@ -117,7 +116,6 @@ body:has(.journal:hover) #pen{opacity:.1}
 .skin .sample{background-position:right 92%;height:100cqw;top:-21cqw;transition:rotate .6s}
 .skin.alternate .sample{rotate:90deg}
 .shop .sample{background-image:url(/studio/shop.png);background-position:left top}
-.swap .sample,.pair i{background-image:url(/studio/faces.png);background-size:202% auto;background-position:left 6%}
 .swap.alternate .sample{background-position:right 6%}
 .amount{position:absolute;top:44%;left:38%;color:#302314;font:700 4cqw monospace}
 .alternate .amount{background:#ffebca;outline:2px solid #df461d}
@@ -141,7 +139,6 @@ body:has(.journal:hover) #pen{opacity:.1}
 .chart i{flex:1;background:#84e3c2;transform-origin:bottom;animation:grow .55s both}
 .alternate .chart i:nth-child(n+13){background:#ffa97f}
 @keyframes grow{from{transform:scaleY(0)}}
-.preview:not(.playing) *{animation-play-state:paused}
 #atlasMap{display:block;object-fit:contain}
 #mapLabel{bottom:0;right:0;background:#faf5e8;padding:2px 8px}
 #places{min-height:0}
@@ -281,13 +278,7 @@ blockquote{padding:20px;margin-bottom:68px}
 .store i,.document i{position:absolute;inset:5% 66% 76% 3%;border:2px solid #8fffd3;box-shadow:0 0 0 100cqw #081b264f;animation:arrive .45s}
 .shop[data-state="1"] i{inset:38% 48% 23% 12%}
 .shop[data-state="2"] i{inset:4% 5% 18%}
-.wipe,.wipe div{background:url(/studio/faces.png) left 8%/202% auto}
-.wipe div{background-position:right 8%;clip-path:inset(0 0 0 var(--split,50%))}
-.swap[data-state="0"] .wipe div{display:none}
-.swap[data-state="2"] .wipe div{clip-path:none}
 .swap input{position:absolute;width:90%;left:5%;top:66%;accent-color:#edb2ff}
-.match[data-state="1"] .pair:after{content:'';position:absolute;top:41%;width:84%;border-top:2px dashed #a9ffda}
-.match[data-state="2"] .pair i{outline:3px solid #42bb98}
 .lesion{width:100%;height:100%}
 #cards .lesion img,#cards .document img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .lesion img+img{display:none}
@@ -302,17 +293,49 @@ blockquote{padding:20px;margin-bottom:68px}
 .spec em{font-style:normal;width:fit-content}
 .bill[data-state="1"] em{background:#fff7e3;transform:rotate(-2deg)}
 .bill[data-state="2"] em{font:700 4.6cqw Caveat,cursive;transform:rotate(-5deg)}
-.bill[data-state="3"] em{background:radial-gradient(#ff463c,#ffa300ae 68%,#faf50033);outline:2px dashed #a92619;animation:arrive .65s}
 .mask[data-state="1"] .spec b{outline:2px solid #b25223}
 .mask[data-state="2"] .spec b{animation:unveil .65s}
 .receipt .spec:after{content:'';position:absolute;inset:0 0 auto;height:2px;background:#007b64;box-shadow:0 0 9px #00ddb7;animation:beam 2s both}
 .entities,.pay{padding:6% 8%;font:3.7cqw/1.75 monospace}
-.entities div{animation:arrive .55s both;margin-bottom:4%}
+.entities div{animation:arrive .35s both;margin-bottom:2%;display:flex;gap:3%}
+.entities b{min-width:19%}
+.ocr-json{position:absolute;inset:0 0 17%;overflow:auto;padding:3% 6%;margin:0;color:#acedd7;font:clamp(12px,3cqw,15px)/1.4 monospace}
+.mask .spec{background-image:url(/studio/permit.png)}
+.receipt .spec{background-image:url(/studio/ocr-card.png)}
+.receipt .spec>div{inset:21% 4% 22% 34%;background:#d9e6ee;padding:0 3%}
+.wipe{width:52%;height:auto;aspect-ratio:1;inset:2% auto auto 24%;background:url(/studio/df-real.png) center/cover}
+.wipe div{background:url(/studio/df-uniface.png) center/cover;clip-path:inset(0 0 0 var(--split,50%))}
+.swap[data-state="0"] .wipe div{display:none}
+.swap[data-state="2"] .wipe div{background-image:url(/studio/df-simswap.png)}
+.swap input{width:52%;left:24%;top:71%;margin:0}
+.compare{display:flex;justify-content:center;gap:5%;padding:4%}
+#cards .compare img{width:41%;aspect-ratio:92/112;object-fit:contain;animation:arrive .45s both}
+.compare img+img{animation-delay:.12s!important}
+.swap .wipe:after{content:'';position:absolute;inset:0 auto 0 var(--split,50%);width:1px;background:white}
+.swap[data-state="0"] .wipe:after{display:none}
+
 .entities b{color:#73e7ca;margin-right:4%}
 .pay b{color:#ffac88}
 @keyframes unveil{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:740px){#cards{grid-template-columns:1fr}.flowchart{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 22px}.flowchart button:nth-child(even):after{content:'↵'}.flowchart button:last-child:after{content:none}.flowchart button{font-size:12px;padding:7px}.flowchart button:after{right:-19px}#cards .system{padding-inline:0}.modes button,.walk button{font-size:12px;padding:10px 7px}}
+</style><style>#cards{grid-template-columns:minmax(0,1fr);gap:30px}
+#cards .card.example{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;padding:0}
+#cards .card.example[hidden]{display:none}
+#cards .example .example-demo,#cards .example .example-text{min-width:0;margin:0}
+#cards .example-demo{border-right:1px solid #616675;align-self:stretch;display:flex;flex-direction:column;justify-content:center;background:#171d26}
+#cards .example-text{padding:24px}
+#cards .example-text h3{margin:0 0 14px}
+#cards .example-text p{margin:0 0 16px}
+#cards .example-text details{margin:12px 0 0}
+#cards .example-text details p{margin:10px 0}
+#cards .example .choices{margin:0;border-bottom:none;background:#242932}
+#cards .example .choices button{min-height:46px}
+@media(max-width:800px){
+ #cards .card.example{grid-template-columns:1fr}
+ #cards .example-demo{border-right:none;border-bottom:1px solid #616675}
+ #cards .example-text{padding:18px}
+}
 </style><nav><a class=brand href="#home">Karthik</a><div><a href="#home">home</a><a href="#work">projects</a><a href="#about">about-me</a><a href="#travel">travel</a><a href="#contact">contacts</a></div><button id="menu" aria-expanded="false">Menu</button></nav>
 <aside class="links"><a href="https://github.com/karthikgogisetty" aria-label="GitHub">GH</a><a href="https://www.linkedin.com/in/karthik-gogisetty-a6772915b/" aria-label="LinkedIn">in</a><a href="mailto:karthikgogisetty@gmail.com" aria-label="Email">@</a></aside>
 <header id=home><div><h1>Karthik Gogisetty is an <span>AI/ML engineer</span> working in <span>computer vision</span> and <span>NLP.</span></h1>
@@ -370,4 +393,4 @@ function turnPhoto(n){film.scrollTo({left:((photoIndex()+n+photos.length)%photos
 function caption(){let j=Math.max(0,Math.min(photos.length-1,photoIndex()||0));$('#location').textContent=photos[j][0];$('#counter').textContent='0'+(j+1)+' / 07'}
 film.onscroll=caption;caption();
 
-</script><script src="/studio/projects.js?v=7"></script><script src="/studio/travel.js?v=4"></script></html>
+</script><script src="/studio/projects.js?v=9"></script><script src="/studio/travel.js?v=4"></script></html>

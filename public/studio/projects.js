@@ -122,31 +122,54 @@ function addNote(card,text,url,label){
 }
 const examples=[
  ['Merchant Intelligence','shop','I led Shop AI. It combines merchant photos to check image quality, capture authenticity, signage, inventory and business type. Here’s one shop in Vasai.',['Signboard','Inventory','MCC'],['Vardhman’s Super Mart','Packaged goods and sacks','Suggested MCC 5411 · Grocery'],'Photo by Renzilde, displayed with illustrative overlays. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. <a href="https://www.visa.com/vcom-assets/content/dam/VCOM/download/merchants/visa-merchant-data-standards-manual.pdf">Visa MCC manual</a>.','https://commons.wikimedia.org/wiki/File:Kirana_shop.jpg','Original shop photo'],
- ['Deepfake Detection','swap','A face swap can preserve the background and expression. Move the divider across the face to compare the original and the simulated swap.',['Original','Compare','Swap'],['Original portrait','Drag to compare','Simulated swap'],'Preloaded portraits. DF40 is a research reference. This pair is a portfolio example.','https://github.com/YZY-stack/DF40','DF40 benchmark'],
- ['Face Match','match','Same person, different lighting and pose. Compare my sample ID portrait with an AI-generated selfie.',['Pair','Align','Result'],['ID and simulated selfie','Align eye positions','Illustrative match'],'These are my portfolio portraits. The browser creates no biometric template.'],
- ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','Heatmap','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Known edit region','Illustrative employer rule'],'The overlay marks a known synthetic edit, not a model score. HRA uses a fictional payroll policy.'],
+ ['Deepfake Detection','swap','Compare the same FF++ frame with two DF40 face swaps. Drag the divider across the eyes and mouth to see what each method changes.',['Real','UniFace','SimSwap'],['FF++ · Real','Real | UniFace','Real | SimSwap'],'Crops from the DF40 face-swap comparison by Yan et al., first column, real and corresponding UniFace and SimSwap rows. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.','https://github.com/YZY-stack/DF40/blob/main/df40_figs/df40_figs/fs_visual.png','DF40 source panel'],
+ ['Face Match','match','What changes when the expression changes? Compare two captures of the same subject, then switch to a different person.',['Same person','Different person'],['Same subject · s1 / s1','Different subjects · s1 / s5'],'Olivetti Research Laboratory, Cambridge. Dataset subject labels provide the answer. No biometric score is computed.','https://www.cl.cam.ac.uk/research/dtg/attarchive/facedatabase.html','AT&T Database of Faces'],
+ ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample identity card','Name and ID located','Name and ID obscured'],'The page visually hides fictional values. They remain in the sample source.'],
- ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities'],['Read the document','Extracted text','Named entities'],'Preset OCR and NLP output. The example uses fictional fields.'],
+ ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities','JSON'],['Read the document','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
  ['Document Identification','passport','Which document is this? Combine title words, field layout and machine-readable patterns to choose the right extraction workflow.',['Passport','ID card'],['Passport · Title and MRZ','ID card · Title and layout'],'These are synthetic document templates. Classification describes the type, not authenticity.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
+// The example uses a 500 x 320 document coordinate system.
+const ocrSample={
+ rec_texts:['Mira Das','24 Palm Lane, Kochi','06 Sep 1992','DEMO 763'],
+ rec_scores:[0.998,0.974,0.992,0.989],
+ rec_polys:[345,434,375,332].map((right,i)=>{
+  const top=78+i*42;
+  return [[184,top],[right,top],[right,top+31],[184,top+31]];
+ })
+};
+function renderOCR(index){
+ if(index===3)return '<pre tabindex="0" class="ocr-json">'+JSON.stringify(ocrSample,null,2)+'</pre>';
+ const labels=['PERSON','ADDRESS','DATE','ID'];
+ if(!index)return '<div class="spec"><div>'+ocrSample.rec_texts.map(text=>'<span>'+text+'</span>').join('')+'</div></div>';
+ return '<div class="entities">'+ocrSample.rec_texts.map((text,i)=>{
+  const label=index===2?labels[i]:(ocrSample.rec_scores[i]*100).toFixed(1)+'%';
+  return '<div style="animation-delay:'+i*.1+'s"><b>'+label+'</b>'+text+'</div>';
+ }).join('')+'</div>';
+}
 function visual(type,index){
  if(type==='shop')return '<div class="store"><i></i></div>';
- if(type==='swap')return '<div class="wipe"><div></div></div>'+(index===1?'<input aria-label="Compare face swap" type="range" value="50">':'');
- if(type==='match')return '<div class="pair"><div><i></i>Karthik Gogisetty</div><i></i></div>';
+ if(type==='swap')return '<div class="wipe"><div></div></div>'+(index?'<input aria-label="Compare real and swapped frames" type="range" value="50">':'');
+ if(type==='match')return '<div class="compare"><img src="/studio/orl-ref.png" alt="Reference subject"><img src="/studio/orl-'+(index?'other':'same')+'.png" alt="Comparison subject"></div>';
  if(type==='skin')return '<div class="lesion"><img src="/studio/lesion.jpg" alt="Dermoscopy image ISIC 0000004"><img src="/studio/lesion-mask.png" alt="Reference segmentation mask"></div>';
- if(type==='passport')return '<div class="document"><img src="/studio/'+(index?'specimen':'passport')+'.png" alt="Fictional document"><i></i><b>'+(index?'IDENTITY CARD + ID fields':'PASSPORT + two MRZ lines')+'</b></div>';
- if(type==='bill'&&index===4)return '<div class="pay">Basic pay ₹50,000<br>Policy · 40% of basic pay<br>Expected HRA ₹20,000<br>Listed HRA ₹24,000<br><b>Review ₹4,000 difference</b></div>';
- if(type==='receipt'&&index)return '<div class="entities">'+[['PERSON','Ana Reyes'],['ADDRESS','8 Lake Road, Pune'],['DATE','12 May 1994']].map(([key,value],i)=>'<div style="animation-delay:'+i*.25+'s">'+(index===2?'<b>'+key+'</b>':'')+value+'</div>').join('')+'</div>';
+ if(type==='passport')return '<div class="document"><img src="/studio/'+(index?'identification':'passport')+'.png" alt="Fictional document"><i></i><b>'+(index?'IDENTITY CARD + ID fields':'PASSPORT + two MRZ lines')+'</b></div>';
+ if(type==='bill'&&index===3)return '<div class="pay">Basic pay ₹50,000<br>Policy · 40% of basic pay<br>Expected HRA ₹20,000<br>Listed HRA ₹24,000<br><b>Review ₹4,000 difference</b></div>';
+ if(type==='receipt')return renderOCR(index);
  const hide=type==='mask'&&index===2;
  const changed=type==='bill'&&index;
- return '<div class="spec"><div><b>'+ (hide?'██████':'Ana Reyes')+'</b><span>8 Lake Road, Pune</span><em>'+(changed?'12 May 1991':'12 May 1994')+'</em><b>'+(hide?'██████':'DEMO 042')+'</b></div></div>';
+ if(type==='mask')return '<div class="spec"><div><b>'+(hide?'██████':'Lea Simon')+'</b><span>Residence permit</span><em>Valid to 2031</em><b>'+(hide?'██████':'TEST 518')+'</b></div></div>';
+ return '<div class="spec"><div><b>'+ 'Ana Reyes'+'</b><span>8 Lake Road, Pune</span><em>'+(changed?'12 May 1991':'12 May 1994')+'</em><b>'+'DEMO 042'+'</b></div></div>';
 }
 function buildExample([title,type,copy,labels,results,privacy,url,source]){
  const card=document.createElement('article');
- card.className='card';
+ card.className='card example';
  card.innerHTML='<div class="preview '+type+'" aria-live="polite"></div><div class="choices"></div><h3>'+title+'</h3><p>'+copy+'</p>';
- const preview=card.querySelector('.preview'),buttons=card.querySelector('.choices');
+ const demo=document.createElement('div');
+ demo.className='example-demo';
+ demo.append(card.querySelector('.preview'),card.querySelector('.choices'));
+ card.prepend(demo);
+ const preview=demo.querySelector('.preview'),buttons=demo.querySelector('.choices');
  function choose(index){
   preview.dataset.state=index;
   preview.innerHTML=visual(type,index)+'<output>'+results[index]+'</output>';
@@ -162,7 +185,8 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   buttons.append(button);
  });
  choose(0);
- if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The heatmap marks the pixels covered by the simulated date edit. The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
+ if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 320 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
+ if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
  if(['bill','receipt','mask','passport'].includes(type)){
   privacy+=' Templates adapted from QuickSign DocXPand. <a href="/studio/docxpand-license.txt">MIT license</a>.';
@@ -170,6 +194,10 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   source='DocXPand templates';
  }
  addNote(card,privacy,url,source);
+ const description=document.createElement('div');
+ description.className='example-text';
+ description.append(...card.querySelectorAll(':scope > h3,:scope > p,:scope > details'));
+ card.append(description);
  return card;
 }
 const groups=['AI systems','Computer vision','Document AI'];
