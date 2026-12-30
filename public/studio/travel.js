@@ -23,18 +23,18 @@ for(let y=-380;y<=380;y++){
   const light=.65+.35*Math.sqrt(1-(x*x+y*y)/380**2)-x*.00028-y*.00018;
   surface[used++]=4*((y+400)*800+x+400);
   surface[used++]=Math.floor((75-lat)*2000/360)*2000;
-  surface[used++]=lon;
+  surface[used++]=(lon+180)*2000/360;
   surface[used++]=light;
   surface[used++]=Math.abs(lat%15)<.23;
  }
 }
 function drawEarth(center){
- const rgba=sphere.data;
+ const rgba=sphere.data, shift=center*2000/360;
  for(let k=0;k<used;k+=5){
-  const offset=surface[k], longitude=surface[k+2]+center;
-  const column=Math.floor((longitude+540)%360*2000/360);
+  const offset=surface[k], u=surface[k+2]+shift;
+  const column=Math.floor(u >= 2000 ? u-2000 : u);
   const solid=pixels[(surface[k+1]+column)*4+3]>120;
-  const light=surface[k+3]+(surface[k+4]||Math.abs(longitude%15) < .23 ? .12 : 0);
+  const light=surface[k+3]+(surface[k+4]||Math.abs(u*.012-Math.round(u*.012)) < .015 ? .12 : 0);
   rgba[offset]=(solid?161:24)*light;
   rgba[offset+1]=(solid?201:62)*light;
   rgba[offset+2]=(solid?166:96)*light;
@@ -73,6 +73,33 @@ const journeys=india.list.slice(1).map(([to],i)=>{
 });
 let flightFrame,view=0,inSight=false;
 const played=[false,false];
+const vehicles={
+ Flight:new Path2D('M25 0 Q24 -4 17 -4 H6 L-7 -21 H-12 L-6 -4 L-17 -3 L-22 -9 H-25 L-22 0 L-25 9 H-22 L-17 3 L-6 4 L-12 21 H-7 L6 4 H17 Q24 4 25 0'),
+ Bus:new Path2D('M-19 10 V-10 Q-19 -16 -13 -16 H11 Q16 -16 17 -10 L20 2 V10 Z M-15 -11 H-8 V-2 H-15 Z M-4 -11 H3 V-2 H-4 Z M7 -11 H13 L15 -2 H7 Z M-14 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M6 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0'),
+ Train:new Path2D('M-16 5 V-12 Q-16 -19 0 -19 Q16 -19 16 -12 V5 Q16 10 10 10 H-10 Q-16 10 -16 5 M-11 -11 H11 V-2 H-11 Z M-11 4 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M6 4 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M-9 11 H-4 L-7 15 H7 L4 11 H9 L16 21 H10 L9 19 H-9 L-10 21 H-16 Z')
+};
+function marker([x,y,angle],mode,opacity){
+ brush.save();
+ brush.translate(x,y);
+ brush.globalAlpha=opacity;
+ brush.fillStyle='#242039';
+ brush.strokeStyle='#e2baff';
+ brush.lineWidth=4;
+ brush.beginPath();
+ brush.moveTo(0,0);
+ brush.lineTo(0,-29);
+ brush.stroke();
+ brush.translate(0,-58);
+ brush.beginPath();
+ brush.arc(0,0,33,0,2*Math.PI);
+ brush.fill();
+ brush.stroke();
+ if(mode==='Flight')brush.rotate(angle);
+ brush.fillStyle='#fff';
+ brush.fill(vehicles[mode],'evenodd');
+ brush.restore();
+}
+const ease=t=>t*t*(3-2*t);
 function flight(progress){
  const locations=view?drawIndia():drawEarth(72+23*Math.sin(Math.PI*progress/4));
  const end=view?locations.length-1:locations.length;
@@ -90,13 +117,23 @@ function flight(progress){
  }
  brush.lineWidth=4;
  brush.strokeStyle=view?'#ae391d':'#ffcc81';
- brush.setLineDash([7,6]);
+ brush.lineCap="round";
  let plane;
  for(let i=0;i<=leg;i++){
   const [,x,y]=locations[i], [,tx,ty]=locations[(i+1)%locations.length];
   const dx=tx-x,dy=ty-y;
   const arc=view&&journeys[i].mode!=='Flight'?0:Math.min(view?35:74,Math.hypot(dx,dy)*.42);
   const t=i===leg?fraction:1;
+  if(i===leg && t<1){
+   brush.save();
+   brush.setLineDash([5,10]);
+   brush.globalAlpha=.65;
+   brush.beginPath();
+   brush.moveTo(x,y);
+   brush.quadraticCurveTo(x+dx/2,y+dy/2-2*arc,tx,ty);
+   brush.stroke();
+   brush.restore();
+  }
   const px=x+t*dx,py=y+t*dy-4*arc*t*(1-t);
   brush.beginPath();
   brush.moveTo(x,y);
@@ -105,7 +142,7 @@ function flight(progress){
   plane=[px,py,Math.atan2(dy-4*arc*(1-2*t),dx)];
  }
  brush.setLineDash([]);
- const current=Math.round(progress)%locations.length;
+ const current=Math.floor(progress)%locations.length;
  locations.forEach(([name,x,y],index)=>{
   brush.beginPath();
   brush.arc(x,y,index===current?12:6,0,2*Math.PI);
@@ -115,19 +152,7 @@ function flight(progress){
   brush.lineWidth=2;
   brush.stroke();
  });
- brush.save();
- brush.translate(plane[0],plane[1]);
- if(mode==='Flight'){
- brush.rotate(plane[2]);
- brush.fillStyle=view?'#172855':'white';
- brush.fill(new Path2D('M31 0 Q29 -5 21 -5 L6 -5 L-10 -26 L-16 -26 L-9 -5 L-23 -4 L-30 -12 L-34 -12 L-30 0 L-34 12 L-30 12 L-23 4 L-9 5 L-16 26 L-10 26 L6 5 L21 5 Q29 5 31 0'));
- }else{
-  brush.font='56px sans-serif';
-  brush.textAlign='center';
-  brush.textBaseline='middle';
-  brush.fillText(mode==='Bus'?'🚌':'🚆',0,0);
- }
- brush.restore();
+ marker(plane,mode,ease(Math.min(1,fraction*35,(1-fraction)*35)));
  if($('#mapLabel').textContent!==locations[current][0]){
   $('#mapLabel').textContent=locations[current][0];
   all('#places button').forEach((button,index)=>button.setAttribute('aria-pressed',index===current));
@@ -137,15 +162,22 @@ function replay(){
  cancelAnimationFrame(flightFrame);
  played[view]=true;
  const end=view?india.list.length-1:stops.length;
- const start=performance.now();
+ let leg=0, start=performance.now();
  function tick(time){
-  const progress=reduce?end:Math.min(end,Math.max(0,time-start)/(view?850:2200));
+  const duration=view?1050+Math.min(950,journeys[leg].km*1.5):2450;
+  const elapsed=Math.max(0,time-start);
+  const progress=reduce?end:leg+ease(Math.min(1,elapsed/duration));
+  if(elapsed>duration+420){leg++;start=time;}
   flight(progress);
   if(progress<end)flightFrame=requestAnimationFrame(tick);
  }
  tick(start);
 }
+function reveal(){
+ if(!reduce)globe.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:360,easing:'ease-out'});
+}
 function atlas(index){
+ if(index!==view)reveal();
  cancelAnimationFrame(flightFrame);
  view=index;
  $('#journey').hidden=!view;
@@ -156,11 +188,11 @@ function atlas(index){
  $('#places').replaceChildren(...list.map(([name],i)=>{
   const button=document.createElement('button');
   button.textContent=name;
-  button.onclick=()=>{cancelAnimationFrame(flightFrame);flight(i)};
+  button.onclick=()=>{cancelAnimationFrame(flightFrame);played[view]=true;flight(i);reveal()};
   return button;
  }));
  $('#mapLabel').textContent='';
- flight(0);
+ flight(played[view]?(view?india.list.length-1:stops.length):0);
  if(inSight&&!played[view])replay();
 
 }
