@@ -13,7 +13,7 @@
 .trip-gallery button:first-child img{aspect-ratio:2.6;object-position:center 54%}
 .trip-gallery button:hover img{transform:scale(1.03)}
 .trip-gallery span{display:flex;justify-content:space-between;align-items:center;position:relative;background:#242932;padding:14px;font:15px/1.4 monospace}
-.trip-gallery span:after,.travel-open{color:var(--ink);content:'↗'}
+.trip-gallery span:after{color:var(--ink);content:'↗'}
 .trip-gallery button:first-child span{position:absolute;bottom:0;left:0;background:#282c33ed;gap:24px}
 .travel-open{margin-left:12px;font:22px monospace}
 #viewer{width:min(92vw,560px);padding:0;border:1px solid #616675;background:#282c33;color:white}
@@ -35,3 +35,9 @@
  .travel-page #travel{margin-top:88px}
 }
 @media(prefers-reduced-motion:reduce){.trip-gallery img{transition:none}}
+.destinations{display:flex;gap:24px;border-bottom:1px solid #616675;margin-bottom:20px}
+.destinations button{width:auto;height:auto;padding:0 0 12px;font:16px monospace;color:#abb2bf;border-bottom:2px solid transparent}
+.destinations button[aria-pressed=true]{color:var(--ink);border-color:currentColor}
+.destinations+p{margin-bottom:20px}
+.trip-gallery:has(button:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.trip-gallery button:first-child img[src$="maharashtra.jpg"]{object-position:60% top}
