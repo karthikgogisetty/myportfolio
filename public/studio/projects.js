@@ -126,52 +126,85 @@ const examples=[
  ['Face Match','match','What changes when the expression changes? Compare two captures of the same subject, then switch to a different person.',['Same person','Different person'],['Same subject · s1 / s1','Different subjects · s1 / s5'],'Olivetti Research Laboratory, Cambridge. Dataset subject labels provide the answer. No biometric score is computed.','https://www.cl.cam.ac.uk/research/dtg/attarchive/facedatabase.html','AT&T Database of Faces'],
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
- ['Document OCR & NLP','receipt','A bank statement mixes names, dates and amounts. OCR reads the text, then NLP and the table layout tell a debit from a credit. Follow seven fields from the statement to structured output.',['Scan','Text','Entities','JSON'],['Sample bank statement','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
- ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Residence permit'],['Passport','Residence permit'],'Both samples are fictional. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
+ ['Document OCR & NLP','receipt','A bank statement mixes names, dates and amounts. OCR reads the text, then NLP and the table layout tell a debit from a credit. Watch the boxes trace each detected line on a redacted statement.',['Scan','Text','Entities','JSON'],['47 text regions','Recognised lines','NLP · Entity labels','OCR · JSON'],'American Farmland Trust sample, cropped and redacted before offline Apple Vision OCR. The animation replays saved results. Entity labels are illustrative.','https://rvs.umn.edu/Uploads/EducationalMaterials/fa97e107-373f-43c3-b26b-420a60f46e8a.pdf','Original sample statement'],
+ ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Indian driving licence'],['Passport','Indian driving licence'],'The Indian driving licence is a fictional illustration. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
-// The statement and sample OCR polygons share the same 500 × 290 coordinates.
-const bankFields=[
- ['PERSON','Mira Das',25,91,94],['ACCOUNT','XXXX 7632',325,91,110],
- ['PERIOD','01–31 Dec 2026',25,131,151],['OPENING','₹12,400.00',325,131,110],
- ['CREDIT','+8,000.00',325,197,102],['DEBIT','−1,250.00',325,227,102],
- ['BALANCE','₹19,150.00',325,269,110]
+// Apple Vision results on the redacted 1760 × 1160 statement.
+const bankLines=[
+ ["Account Activity", 28, 59, 240, 33, 1.0],
+ ["January 1, 2018 - January 31, 2018", 680, 59, 519, 38, 1.0],
+ ["Account Number:", 26, 462, 284, 29, 1.0],
+ ["Withdrawals", 1195, 542, 194, 33, 1.0],
+ ["Balance", 1489, 542, 120, 33, 1.0],
+ ["Date", 48, 546, 72, 26, 1.0],
+ ["Description", 217, 544, 166, 34, 1.0],
+ ["Deposits", 895, 544, 131, 34, 1.0],
+ ["1/1/18", 48, 587, 105, 34, 1.0],
+ ["Opening Balance", 215, 590, 251, 33, 1.0],
+ ["$1,000.00", 1558, 585, 156, 44, 1.0],
+ ["1/5/18", 48, 633, 105, 37, 1.0],
+ ["Check #123 ABC Insurance", 215, 636, 402, 31, 1.0],
+ ["112.89", 1346, 631, 108, 41, 1.0],
+ ["887.11", 1606, 633, 108, 41, 1.0],
+ ["ACH' Withdrawal - Verizon Wireless", 215, 677, 540, 36, 1.0],
+ ["1/7/18", 48, 679, 105, 34, 1.0],
+ ["85.00", 1363, 674, 90, 44, 1.0],
+ ["802.11", 1607, 675, 107, 46, 1.0],
+ ["ATM Withdrawal -", 215, 728, 284, 28, 1.0],
+ ["1/8/18", 51, 725, 103, 37, 1.0],
+ ["602.11", 1606, 723, 108, 41, 1.0],
+ ["200.00", 1345, 723, 108, 42, 1.0],
+ ["1/15/18", 48, 817, 126, 35, 1.0],
+ ["ACH Deposit - Acme Company Payroll", 213, 815, 579, 44, 1.0],
+ ["1,475.13", 957, 815, 136, 46, 1.0],
+ ["2,077.24", 1578, 815, 136, 47, 1.0],
+ ["1,052.49", 1578, 853, 138, 52, 1.0],
+ ["1/16/18", 48, 863, 126, 34, 1.0],
+ ["Mortgage Loan Payment", 217, 866, 363, 33, 1.0],
+ ["1,024.75", 1315, 861, 138, 43, 1.0],
+ ["5.00", 1384, 907, 69, 36, 1.0],
+ ["1/17/18", 51, 910, 123, 33, 1.0],
+ ["1,047.49", 1578, 904, 136, 47, 1.0],
+ ["Fee - Monthly Checking", 217, 910, 353, 36, 1.0],
+ ["1/20/18", 49, 955, 125, 33, 1.0],
+ ["35.00", 1366, 956, 87, 36, 1.0],
+ ["1,012.49", 1578, 953, 136, 43, 1.0],
+ ["Check #124 - Bob's Bakery", 205, 954, 418, 44, 1.0],
+ ["1/29/18", 51, 1001, 123, 34, 1.0],
+ ["163.50", 1348, 999, 105, 39, 1.0],
+ ["848.99", 1607, 999, 107, 41, 1.0],
+ ["ACH Withdrawal - Student Loan Servicing", 213, 998, 631, 45, 1.0],
+ ["Co.", 217, 1048, 49, 33, 1.0],
+ ["848.99", 1609, 1088, 105, 38, 1.0],
+ ["1/31/18", 49, 1091, 125, 33, 1.0],
+ ["Ending Balance", 217, 1094, 223, 33, 1.0]
 ];
 const ocrSample={
- rec_texts:bankFields.map(row=>row[1]),
- rec_scores:[0.998,0.974,0.992,0.989,0.997,0.986,0.995],
- rec_polys:bankFields.map(([,,x,y,w])=>[[x,y-16],[x+w,y-16],[x+w,y+4],[x,y+4]])
+ rec_texts:bankLines.map(r=>r[0]),
+ rec_scores:bankLines.map(r=>r[5]),
+ rec_polys:bankLines.map(([,x,y,w,h])=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]])
 };
 function renderOCR(index){
  if(index===3)return '<pre tabindex="0" class="ocr-json">'+JSON.stringify(ocrSample,null,2)+'</pre>';
- if(!index)return `<div class="form-sheet"><svg viewBox="0 0 500 290" role="img" aria-label="Fictional bank statement for December 2026">
- <rect width="500" height="290" fill="#fafaf7"/>
- <rect width="500" height="47" fill="#135953"/>
- <g fill="white" font-family="sans-serif"><text x="24" y="31" font-size="23" font-weight="700">Bank statement</text><text x="350" y="29" font-size="15">SAMPLE · INR</text></g>
- <g fill="#46605f" font-family="sans-serif" font-size="14">
- <text x="25" y="68">Account holder</text><text x="325" y="68">Savings account</text>
- <text x="25" y="111">Statement period</text><text x="325" y="111">Opening balance</text>
- <rect y="143" width="500" height="29" fill="#dcebe7"/>
- <text x="25" y="163">DATE</text><text x="121" y="163">DESCRIPTION</text><text x="325" y="163">AMOUNT (₹)</text>
- <path d="M24 207H475 M24 239H475" stroke="#bacbc9"/>
- </g><g font-size="17" font-family="monospace" fill="#162e34">
- <text x="25" y="197">05 Dec</text><text x="121" y="197">NEFT credit</text>
- <text x="25" y="227">12 Dec</text><text x="121" y="227">UPI groceries</text>
- <text x="25" y="269" font-weight="bold">Closing balance</text>
- ${bankFields.map(([,value,x,y])=>`<text x="${x}" y="${y}">${value}</text>`).join('')}
- </g></svg></div>`;
- return '<div class="entities">'+bankFields.map(([field,text],i)=>{
-  const label=index===2?field:(ocrSample.rec_scores[i]*100).toFixed(1)+'%';
-  return '<div style="animation-delay:'+i*.07+'s"><b>'+label+'</b>'+text+'</div>';
- }).join('')+'</div>';
+ if(!index)return `<div class="statement"><svg viewBox="0 0 1760 1160" role="img" aria-label="Redacted statement with detected text regions">
+ <image href="/studio/statement.png" width="1760" height="1160"/>
+ ${bankLines.map(([text,x,y,w,h],i)=>`<rect x="${x-3}" y="${y-2}" width="${w+6}" height="${h+4}" style="animation-delay:${i*.26}s"><title>${text}</title></rect>`).join('')}
+ </svg></div><div class="readout">${bankLines.map(([text],i)=>`<span style="animation-delay:${i*.26}s">${text}</span>`).join('')}</div>`;
+ const lines=index===2?[
+  ['PERIOD',bankLines[1][0]],['OPENING','$1,000.00'],['PAYROLL','1,475.13'],
+  ['MORTGAGE','1,024.75'],['FEE','5.00'],['CLOSING','848.99']
+ ]:bankLines.map(([text,,,,,score])=>[Math.round(score*100)+'%',text]);
+ return '<div tabindex="0" class="entities">'+lines.map(([label,text],i)=>
+  `<div style="animation-delay:${Math.min(i,6)*.05}s"><b>${label}</b>${text}</div>`).join('')+'</div>';
 }
 function identificationPreview(index){
- const permit=index%2===1;
- const image=permit?'permit-mrz.png':'passport.webp';
- const label=permit?'Residence permit':'Passport';
+ const licence=index%2===1;
+ const image=licence?'licence.png':'passport.webp';
+ const label=licence?'Indian driving licence':'Passport';
  return `<div class="paper-image">
   <img src="/studio/${image}" alt="${label}">
-  ${index>=2?`<img class="activation" src="/studio/${permit?'permit':'passport'}-cam.png?v=2" alt="Grad-CAM for ${label}">`:''}
+  ${index>=2?`<img class="activation" src="/studio/${licence?'licence':'passport'}-cam.png?v=3" alt="Grad-CAM for ${label}">`:''}
  </div>`;
 }
 function visual(type,index){
@@ -236,12 +269,21 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   buttons.append(button);
  });
  choose(0);
- if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. Each map has its own scale. Red shows relative influence, not confidence. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
- if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 290 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
+ if(type==='receipt'){
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting)return;
+   preview.classList.add('scan-ready');
+   observer.disconnect();
+  },{threshold:.4});
+  observer.observe(preview);
+ }
+ if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. The bottom disclaimer area is excluded from both inputs. Each map has its own scale. Red shows relative influence, not confidence. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
+ if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 1760 × 1160 sample canvas. Apple Vision results are arranged in PaddleOCR-style fields. Entity labels are illustrative.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
+ if(type==='passport')privacy+=' Only the passport uses a DocXPand template.';
  if(['bill','mask','passport'].includes(type)){
-  privacy+=' Templates adapted from QuickSign DocXPand. <a href="/studio/docxpand-license.txt">Template license</a>.';
+  privacy+=' QuickSign DocXPand. <a href="/studio/docxpand-license.txt">Template license</a>.';
   url='https://github.com/QuickSign/docxpand';
   source='DocXPand templates';
  }

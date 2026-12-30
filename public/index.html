@@ -350,12 +350,21 @@ blockquote{padding:20px;margin-bottom:68px}
 .dob{position:absolute;top:56.5%;left:67%;font:700 2.25cqw/1.25 monospace;background:#badff3;color:#142135;padding:0 1%}
 .bill[data-state="1"] .dob{background:#fff8d7;transform:rotate(-3deg)}
 .bill[data-state="2"] .dob{font:700 3cqw/1 Caveat,cursive;transform:rotate(-5deg)}
-.form-sheet{position:absolute;inset:3% 4% 18%;overflow:hidden}
-.form-sheet svg{display:block;width:100%;height:100%}
-.receipt .entities{padding:3% 7%;font:3.25cqw/1.65 monospace}
+.statement{position:absolute;inset:2% 1% 16%}
+.statement svg{display:block;width:100%;height:100%}
+.statement rect{fill:#0cbaa91a;stroke:#008d85;stroke-width:3;animation:detect .65s both}
+.receipt:not(.scan-ready) :is(rect,.readout span){animation-play-state:paused}
+@keyframes detect{from{opacity:0}10%,35%{opacity:1;stroke:#e25313;fill:#ffc23466;stroke-width:6}to{opacity:1}}
+.readout{position:absolute;bottom:3%;right:2%;width:60%;height:10%;color:#85f0d5;font:2.65cqw/1.15 monospace;text-align:right}
+.readout span{position:absolute;inset:0;animation:readLine .26s both}
+.readout span:last-child{animation:arrive .25s both}
+@keyframes readLine{0%,99%{opacity:1}100%{opacity:0}}
+.readout span:not(:last-child){opacity:0;animation-fill-mode:none}
+.receipt .entities{padding:3% 5%;font:3.1cqw/1.6 monospace;bottom:17%;overflow:auto}
 .receipt .entities div{margin:0}
-.receipt .entities b{min-width:32%}
-.form-sheet:after{content:'';position:absolute;left:0;right:0;height:2px;background:#117e73;box-shadow:0 0 12px #35cbaa;animation:beam 2s both}
+.receipt .entities b{min-width:21%}
+@media(prefers-reduced-motion:reduce){.statement rect,.readout span{animation:none!important}}
+
 </style><style>
 #journey{font:13px/1.6 monospace;color:#c5c9d3;text-align:center;margin-bottom:14px}
 #journey span{display:block;font-size:12px}
@@ -419,4 +428,4 @@ function turnPhoto(n){film.scrollTo({left:((photoIndex()+n+photos.length)%photos
 function caption(){let j=Math.max(0,Math.min(photos.length-1,photoIndex()||0));$('#location').textContent=photos[j][0];$('#counter').textContent='0'+(j+1)+' / 07'}
 film.onscroll=caption;caption();
 
-</script><script src="/studio/projects.js?v=15"></script><script src="/studio/travel.js?v=7"></script></html>
+</script><script src="/studio/projects.js?v=16"></script><script src="/studio/travel.js?v=7"></script></html>

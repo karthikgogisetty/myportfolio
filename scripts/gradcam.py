@@ -11,10 +11,12 @@ def features(im):
  x=np.lib.stride_tricks.sliding_window_view(im,(12,12))[::4,::4].reshape(-1,144)
  x=x.copy()
  x.reshape(23,34,144)[4:18,:12]=0
+ # Exclude the specimen disclaimer so it cannot become a class cue.
+ x.reshape(23,34,144)[20:]=0
  return (x-x.mean(1,keepdims=True))*5
-# Compare two document layouts using synthetic DocXPand samples.
+# Compare two document layouts using a DocXPand passport and illustrated licence.
 root=Path(__file__).resolve().parents[1]/'public'/'studio'
-samples=[get(root/name) for name in ('passport.webp','permit-mrz.png')]
+samples=[get(root/name) for name in ('passport.webp','licence.png')]
 X=np.stack([features(np.roll(im,(dy,dx),(0,1))) for im in samples
             for dy,dx in [(0,0),(1,0),(-1,0),(0,1),(0,-1)]])
 y=np.repeat([1.,0.],5).astype('f')
@@ -38,7 +40,7 @@ for t in range(1,181):
   h[i]=.999*h[i]+.001*g*g
   params[i]-=.012*m[i]/(np.sqrt(h[i])+1e-7)
 
-for im,name,sign in zip(samples,['passport','permit'],[1,-1]):
+for im,name,sign in zip(samples,['passport','licence'],[1,-1]):
     a=np.maximum(features(im)@w+bias,0)
     assert sign*(a.mean(0)@v+b).item()>0
     # With global average pooling, each spatial derivative is sign*v/N.
