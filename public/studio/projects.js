@@ -126,26 +126,43 @@ const examples=[
  ['Face Match','match','What changes when the expression changes? Compare two captures of the same subject, then switch to a different person.',['Same person','Different person'],['Same subject · s1 / s1','Different subjects · s1 / s5'],'Olivetti Research Laboratory, Cambridge. Dataset subject labels provide the answer. No biometric score is computed.','https://www.cl.cam.ac.uk/research/dtg/attarchive/facedatabase.html','AT&T Database of Faces'],
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
- ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities','JSON'],['Read the document','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
+ ['Document OCR & NLP','receipt','A bank statement mixes names, dates and amounts. OCR reads the text, then NLP and the table layout tell a debit from a credit. Follow seven fields from the statement to structured output.',['Scan','Text','Entities','JSON'],['Sample bank statement','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
  ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Residence permit'],['Passport','Residence permit'],'Both samples are fictional. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
-// The example uses a 500 x 320 document coordinate system.
+// The statement and sample OCR polygons share the same 500 × 290 coordinates.
+const bankFields=[
+ ['PERSON','Mira Das',25,91,94],['ACCOUNT','XXXX 7632',325,91,110],
+ ['PERIOD','01–31 Dec 2026',25,131,151],['OPENING','₹12,400.00',325,131,110],
+ ['CREDIT','+8,000.00',325,197,102],['DEBIT','−1,250.00',325,227,102],
+ ['BALANCE','₹19,150.00',325,269,110]
+];
 const ocrSample={
- rec_texts:['Mira Das','24 Palm Lane, Kochi','06 Sep 1992','DEMO 763'],
- rec_scores:[0.998,0.974,0.992,0.989],
- rec_polys:[345,434,375,332].map((right,i)=>{
-  const top=78+i*42;
-  return [[184,top],[right,top],[right,top+31],[184,top+31]];
- })
+ rec_texts:bankFields.map(row=>row[1]),
+ rec_scores:[0.998,0.974,0.992,0.989,0.997,0.986,0.995],
+ rec_polys:bankFields.map(([,,x,y,w])=>[[x,y-16],[x+w,y-16],[x+w,y+4],[x,y+4]])
 };
 function renderOCR(index){
  if(index===3)return '<pre tabindex="0" class="ocr-json">'+JSON.stringify(ocrSample,null,2)+'</pre>';
- const labels=['PERSON','ADDRESS','DATE','ID'];
- if(!index)return '<div class="form-sheet"><header>Applicant details <small>SAMPLE</small></header>'+ocrSample.rec_texts.map((text,i)=>'<div><span>'+['Name','Address','Birth date','Reference'][i]+'</span>'+text+'</div>').join('')+'</div>';
- return '<div class="entities">'+ocrSample.rec_texts.map((text,i)=>{
-  const label=index===2?labels[i]:(ocrSample.rec_scores[i]*100).toFixed(1)+'%';
-  return '<div style="animation-delay:'+i*.1+'s"><b>'+label+'</b>'+text+'</div>';
+ if(!index)return `<div class="form-sheet"><svg viewBox="0 0 500 290" role="img" aria-label="Fictional bank statement for December 2026">
+ <rect width="500" height="290" fill="#fafaf7"/>
+ <rect width="500" height="47" fill="#135953"/>
+ <g fill="white" font-family="sans-serif"><text x="24" y="31" font-size="23" font-weight="700">Bank statement</text><text x="350" y="29" font-size="15">SAMPLE · INR</text></g>
+ <g fill="#46605f" font-family="sans-serif" font-size="14">
+ <text x="25" y="68">Account holder</text><text x="325" y="68">Savings account</text>
+ <text x="25" y="111">Statement period</text><text x="325" y="111">Opening balance</text>
+ <rect y="143" width="500" height="29" fill="#dcebe7"/>
+ <text x="25" y="163">DATE</text><text x="121" y="163">DESCRIPTION</text><text x="325" y="163">AMOUNT (₹)</text>
+ <path d="M24 207H475 M24 239H475" stroke="#bacbc9"/>
+ </g><g font-size="17" font-family="monospace" fill="#162e34">
+ <text x="25" y="197">05 Dec</text><text x="121" y="197">NEFT credit</text>
+ <text x="25" y="227">12 Dec</text><text x="121" y="227">UPI groceries</text>
+ <text x="25" y="269" font-weight="bold">Closing balance</text>
+ ${bankFields.map(([,value,x,y])=>`<text x="${x}" y="${y}">${value}</text>`).join('')}
+ </g></svg></div>`;
+ return '<div class="entities">'+bankFields.map(([field,text],i)=>{
+  const label=index===2?field:(ocrSample.rec_scores[i]*100).toFixed(1)+'%';
+  return '<div style="animation-delay:'+i*.07+'s"><b>'+label+'</b>'+text+'</div>';
  }).join('')+'</div>';
 }
 function identificationPreview(index){
@@ -220,7 +237,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
  });
  choose(0);
  if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. Each map has its own scale. Red shows relative influence, not confidence. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
- if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 320 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
+ if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 290 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
  if(['bill','mask','passport'].includes(type)){
