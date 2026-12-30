@@ -347,6 +347,7 @@ blockquote{padding:20px;margin-bottom:68px}
 .field-id{left:40%;top:12%;width:32%;height:7%}
 .field-name{left:35%;top:27%;width:25%;height:13%}
 .mask[data-state="2"] .paper-image i{background:#15161b;border-color:#15161b;animation:unveil .45s both}
+.document-cover{position:absolute;inset:0;width:100%;height:100%;fill:#19202a}
 .dob{position:absolute;top:56.5%;left:67%;font:700 2.25cqw/1.25 monospace;background:#badff3;color:#142135;padding:0 1%}
 .bill[data-state="1"] .dob{background:#fff8d7;transform:rotate(-3deg)}
 .bill[data-state="2"] .dob{font:700 3cqw/1 Caveat,cursive;transform:rotate(-5deg)}
@@ -418,4 +419,4 @@ function turnPhoto(n){film.scrollTo({left:((photoIndex()+n+photos.length)%photos
 function caption(){let j=Math.max(0,Math.min(photos.length-1,photoIndex()||0));$('#location').textContent=photos[j][0];$('#counter').textContent='0'+(j+1)+' / 07'}
 film.onscroll=caption;caption();
 
-</script><script src="/studio/projects.js?v=11"></script><script src="/studio/travel.js?v=6"></script></html>
+</script><script src="/studio/projects.js?v=12"></script><script src="/studio/travel.js?v=6"></script></html>

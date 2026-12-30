@@ -127,7 +127,7 @@ const examples=[
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
  ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities','JSON'],['Read the document','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
- ['Document Identification','passport','The passport model responds most strongly to the two machine-readable lines at the bottom. Select Passport and turn on Grad-CAM to see which regions contributed to the score.',['Passport','Identity card'],['Passport','Identity card'],'Precomputed Grad-CAM from a small demonstration CNN trained on eight other DocXPand templates. Portrait-region features were excluded. The example explains one model score and does not establish general accuracy or document authenticity.'],
+ ['Document Identification','passport','The passport model responds most strongly to the two machine-readable lines at the bottom. Select Passport and turn on Grad-CAM to see which regions contributed to the score.',['Passport','Residence permit'],['Passport','Residence permit'],'The previews mask fictional details. Grad-CAM uses the original passport and comes from a small demonstration CNN trained on eight other DocXPand templates. Portrait-region features were excluded. The example explains one model score and does not establish general accuracy or document authenticity.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
 // The example uses a 500 x 320 document coordinate system.
@@ -148,12 +148,39 @@ function renderOCR(index){
   return '<div style="animation-delay:'+i*.1+'s"><b>'+label+'</b>'+text+'</div>';
  }).join('')+'</div>';
 }
+// Regions in the 450 × 317 permit preview, in reading order.
+const permitFields=[
+ [21,37,86,17], [7,56,135,171], [151,68,193,41],
+ [151,129,39,16], [212,129,62,16], [360,129,73,16],
+ [151,165,81,17], [360,165,77,17], [151,194,51,17],
+ [278,198,68,25], [13,236,410,23], [13,264,410,23]
+];
+// Passport regions use a 480 × 338 preview.
+const passportFields=[
+ [331,52,76,13], [6,65,144,184], [217,69,76,105],
+ [152,78,65,13], [152,104,65,13], [152,130,55,14],
+ [249,130,139,14], [152,155,34,14], [285,155,32,14],
+ [152,181,34,14], [152,210,46,11], [152,233,34,14],
+ [285,206,55,28], [454,103,23,209],
+ [19,267,434,18], [19,292,434,18]
+];
+function identificationPreview(index){
+ const permit=index===1;
+ const image=permit?'permit-mrz.png':'passport.webp';
+ const label=permit?'Residence permit':'Passport';
+ const masks=(permit?permitFields:passportFields).map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`).join('');
+ return `<div class="paper-image">
+  <img src="/studio/${image}" alt="${label} with personal details masked">
+  <svg class="document-cover" aria-hidden="true" viewBox="0 0 ${permit?'450 317':'480 338'}" preserveAspectRatio="none">${masks}</svg>
+  ${index===2?'<img class="activation" src="/studio/passport-cam.png" alt="Grad-CAM showing peak activation on the two bottom lines">':''}
+ </div>`;
+}
 function visual(type,index){
  if(type==='shop')return '<div class="store"><i></i></div>';
  if(type==='swap')return '<div class="wipe"><div></div></div>'+(index?'<input aria-label="Compare real and swapped frames" type="range" value="50">':'');
  if(type==='match')return '<div class="compare"><img src="/studio/orl-ref.png" alt="Reference subject"><img src="/studio/orl-'+(index?'other':'same')+'.png" alt="Comparison subject"></div>';
  if(type==='skin')return '<div class="lesion"><img src="/studio/lesion.jpg" alt="Dermoscopy image ISIC 0000004"><img src="/studio/lesion-mask.png" alt="Reference segmentation mask"></div>';
- if(type==='passport')return '<div class="paper-image"><img src="/studio/'+(index===1?'identification.webp':'passport.webp')+'" alt="'+(index===1?'Identity card':'Passport')+'">'+(index===2?'<img class="activation" src="/studio/passport-cam.png" alt="Grad-CAM showing peak activation on the two bottom lines">':'')+'</div>';
+ if(type==='passport')return identificationPreview(index);
  if(type==='bill'&&index===3)return '<div class="pay">Basic pay ₹50,000<br>Policy · 40% of basic pay<br>Expected HRA ₹20,000<br>Listed HRA ₹24,000<br><b>Review ₹4,000 difference</b></div>';
  if(type==='receipt')return renderOCR(index);
  if(type==='mask')return '<div class="paper-image"><img src="/studio/permit.webp" alt="Fictional residence permit">'+(index?'<i class="field-id"></i><i class="field-name"></i>':'')+'</div>';
