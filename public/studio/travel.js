@@ -89,51 +89,52 @@ const ease=t=>t*t*(3-2*t);
 const board=document.createElement('div');
 board.className='route-board';
 $('.mapPane').after(board);
-const narrow=matchMedia('(max-width:600px)');
-let segments,routeDot,routePosition=0;
+let segments,routeDot;
 function drawRoute(){
- const cols=narrow.matches?2:4;
- const width=cols===2?340:800, step=cols===2?68:90;
- const points=india.list.map((_,i)=>{
-  const row=Math.floor(i/cols), col=i%cols;
-  return [(row%2?cols-col-.5:col+.5)*width/cols,26+row*step];
- });
- const height=step*points.length/cols;
+ if(segments)return;
+ const points=india.list.map(([,x,y])=>[x,y]);
  const paths=points.slice(1).map(([x,y],i)=>{
-  const [a,b]=points[i];
-  const turn=x<width/2?-1:1;
-  return a===x?`M${a} ${b}h${turn*30}a${step/2} ${step/2} 0 0 ${turn>0?1:0} 0 ${step}H${x}`:`M${a} ${b}H${x}`;
+  const [a,b]=points[i],bend=i%2?.24:-.27;
+  return `M${a} ${b} Q${(a+x)/2+(y-b)*bend} ${(b+y)/2-(x-a)*bend} ${x} ${y}`;
  });
- delete board.dataset.stop;
- board.innerHTML=`<svg aria-hidden="true" viewBox="0 0 ${width} ${height}">
- <path d="${paths.join(' ')}" stroke="#535d6d" fill="none" stroke-width="3"/>
- <g fill="none" stroke="#c778dd" stroke-width="3">${paths.map(d=>`<path d="${d}" pathLength="1" stroke-dasharray="1"/>`).join('')}</g>
- <circle r="10" fill="#c778dd" stroke="#282c33" stroke-width="3"/></svg>`;
- segments=[...board.querySelectorAll('g path')];
- routeDot=board.querySelector('circle');
- points.forEach(([x,y],i)=>{
+ board.innerHTML=`<svg viewBox="-30 -20 1060 1130" role="img" aria-label="India with routes between 16 stops">
+ <defs>
+ <linearGradient id="landTint" x2=".4" y2="1"><stop stop-color="#42485b"/><stop offset="1" stop-color="#353045"/></linearGradient>
+ <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.8" fill="#abb2bf" opacity=".35"/></pattern>
+ <mask id="progressMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1100">
+ <g fill="none" stroke="white" stroke-width="12">${paths.map(d=>`<path d="${d}" pathLength="1" stroke-dasharray="1 1"/>`).join('')}</g></mask>
+ </defs>
+ <path id="indiaOutline" d="${india.shape}" stroke="#aaa1c1" stroke-width="2.5" fill="url(#landTint)"/>
+
+ <path fill="url(#gridDots)" d="${india.shape}"/>
+ <g fill="none" stroke-linecap="round" stroke-dasharray="1 13" stroke-width="6">
+ <path d="${paths.join(' ')}" stroke="#9e92bc"/>
+ <path d="${paths.join(' ')}" stroke="#ed9dff" mask="url(#progressMask)"/>
+ </g>
+ ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#282c33" stroke-width="2"/>`).join('')}
+ <g class="route-dot"><circle r="26" fill="#c778dd" opacity=".35"/><circle r="12" fill="#c778dd" stroke="white" stroke-width="4"/></g>
+ </svg><div class="stop-list"></div>`;
+ segments=[...board.querySelectorAll('mask path')];
+ routeDot=board.querySelector('.route-dot');
+ india.list.forEach(([name],i)=>{
   const button=document.createElement('button');
-  button.style.left=x/width*100+'%';
-  button.style.top=y/height*100+'%';
-  button.textContent=india.list[i][0];
+  button.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${name}`;
   button.onclick=()=>{cancelAnimationFrame(flightFrame);played[1]=true;route(i)};
-  board.append(button);
+  board.querySelector('.stop-list').append(button);
  });
- route(routePosition);
 }
 function route(progress){
- routePosition=progress;
+
  const leg=Math.min(Math.floor(progress),segments.length-1);
  const t=progress-leg;
  const path=segments[leg],point=path.getPointAtLength(path.getTotalLength()*t);
- routeDot.setAttribute('cx',point.x);
- routeDot.setAttribute('cy',point.y);
+ routeDot.setAttribute('transform',`translate(${point.x} ${point.y})`);
  segments.forEach((line,i)=>line.style.strokeDashoffset=i<leg?0:i===leg?1-t:1);
  const trip=journeys[leg];
- const caption=trip.from+' → '+trip.to+' · '+trip.mode+' · '+trip.km+' km';
+ const caption=Number.isInteger(progress)?india.list[progress][0]:trip.from+' → '+trip.to+' · '+trip.km+' km';
  if($('#journey').dataset.key!==caption){
   $('#journey').dataset.key=caption;
-  $('#journey').innerHTML=caption+'<span>Illustrative travel modes by straight-line distance</span>';
+  $('#journey').innerHTML=caption+'<span>Straight-line distance between stops</span>';
  }
  const current=Math.floor(progress);
  if(board.dataset.stop!==String(current)){
@@ -144,7 +145,7 @@ function route(progress){
   });
  }
 }
-narrow.addEventListener('change',()=>{if(view)drawRoute()});
+
 function flight(progress){
  if(view)return route(progress);
  const locations=drawEarth(72+23*Math.sin(Math.PI*progress/4));
@@ -216,7 +217,10 @@ function atlas(index){
  cancelAnimationFrame(flightFrame);
  view=index;
  $('.atlas').classList.toggle('domestic',!!view);
- if(view)drawRoute();
+ if(view){
+  drawRoute();
+  board.querySelector('.stop-list').before($('#journey'),$('#replay'));
+ }else $('.atlas').append($('#journey'),$('#replay'));
  $('#journey').hidden=!view;
  $('#replay').textContent=view?'Replay journey':'Replay flight ↻';
  all('.atlas .switch button').forEach((button,i)=>button.setAttribute('aria-pressed',i===view));
