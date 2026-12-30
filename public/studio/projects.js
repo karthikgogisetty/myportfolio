@@ -127,7 +127,7 @@ const examples=[
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
  ['Document OCR & NLP','receipt','A bank statement mixes names, dates and amounts. OCR reads the text, then NLP and the table layout tell a debit from a credit. Watch the boxes trace each detected line on a redacted statement.',['Scan','Text','Entities','JSON'],['47 text regions','Recognised lines','NLP · Entity labels','OCR · JSON'],'American Farmland Trust sample, cropped and redacted before offline Apple Vision OCR. The animation replays saved results. Entity labels are illustrative.','https://rvs.umn.edu/Uploads/EducationalMaterials/fa97e107-373f-43c3-b26b-420a60f46e8a.pdf','Original sample statement'],
- ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Indian driving licence'],['Passport','Indian driving licence'],'The Indian driving licence is a fictional illustration. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
+ ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Indian driving licence'],['Passport','Fake licence · Google Images'],'The Maharashtra licence is marked DEMO. Google Images was the search source. The original publisher is unknown. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
 // Apple Vision results on the redacted 1760 × 1160 statement.
@@ -200,11 +200,11 @@ function renderOCR(index){
 }
 function identificationPreview(index){
  const licence=index%2===1;
- const image=licence?'licence.png':'passport.webp';
+ const image=licence?'licence.png?v=2':'passport.webp';
  const label=licence?'Indian driving licence':'Passport';
- return `<div class="paper-image">
+ return `<div class="paper-image${licence?' dl-sample':''}">
   <img src="/studio/${image}" alt="${label}">
-  ${index>=2?`<img class="activation" src="/studio/${licence?'licence':'passport'}-cam.png?v=3" alt="Grad-CAM for ${label}">`:''}
+  ${index>=2?`<img class="activation" src="/studio/${licence?'licence':'passport'}-cam.png?v=4" alt="Grad-CAM for ${label}">`:''}
  </div>`;
 }
 function visual(type,index){
@@ -277,7 +277,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   },{threshold:.4});
   observer.observe(preview);
  }
- if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. The bottom disclaimer area is excluded from both inputs. Each map has its own scale. Red shows relative influence, not confidence. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
+ if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two sample documents and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. Regions covering the portraits are excluded from both inputs. Each map has its own scale. Red shows relative influence, not confidence. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
  if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 1760 × 1160 sample canvas. Apple Vision results are arranged in PaddleOCR-style fields. Entity labels are illustrative.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
