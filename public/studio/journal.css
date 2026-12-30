@@ -41,3 +41,16 @@
 .destinations+p{margin-bottom:20px}
 .trip-gallery:has(button:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .trip-gallery button:first-child img[src$="maharashtra.jpg"]{object-position:60% top}
+
+.route-board,.domestic .mapPane,.domestic #places{display:none}
+.travel-page .atlas.domestic{display:flex;flex-direction:column;align-items:center}
+.travel-page .atlas.domestic .switch{align-self:center;justify-content:center}
+.domestic .route-board{display:block;position:relative;width:100%;max-width:920px;container-type:inline-size}
+.route-board svg{display:block;width:100%}
+.route-board button{position:absolute;transform:translate(-50%,-10px);padding:0 3px 8px;color:#abb2bf;font:clamp(12px,1.95cqw,18px) monospace;white-space:nowrap}
+.route-board button:before{content:'';display:block;box-sizing:border-box;width:14px;height:14px;margin:3px auto 12px;border:3px solid #777f90;border-radius:50%;background:#282c33}
+.route-board .visited:before{border-color:#c778dd}
+.route-board button[aria-pressed=true]:before{background:#fff;border-color:#c778dd;box-shadow:0 0 0 5px #c778dd44}
+.route-board button:is(:hover,[aria-pressed=true]){color:white}
+@media(max-width:600px){.route-board button{font-size:clamp(11px,3.75cqw,15px)}.route-board button:before{margin-bottom:7px}}
+.travel-page .atlas.domestic .switch{width:min(100%,440px)}

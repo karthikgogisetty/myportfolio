@@ -3,7 +3,7 @@ globe.width=globe.height=800;
 const brush=globe.getContext('2d');
 const stops=[['India · Home',72.88,19.08],['Thailand',98.39,7.88],['Bali',115.19,-8.65],['Sri Lanka',79.86,6.93]];
 const india=dataMaps[1];
-const coastline=new Path2D(india.shape);
+
 const texture=document.createElement('canvas');
 texture.width=2000;
 texture.height=834;
@@ -43,19 +43,6 @@ function drawEarth(center){
  brush.putImageData(sphere,0,0);
  return stops.map(([name,lon,lat])=>[name,400+380*Math.cos(lat*radians)*Math.sin((lon-center)*radians),400-380*Math.sin(lat*radians)]);
 }
-function drawIndia(){
- brush.clearRect(0,0,800,800);
- brush.save();
- brush.translate(48,16);
- brush.scale(.7,.7);
- brush.fillStyle='#d5e6d9';
- brush.strokeStyle='#24534b';
- brush.lineWidth=3;
- brush.fill(coastline);
- brush.stroke(coastline);
- brush.restore();
- return india.list.map(([name,x,y])=>[name,48+x*.7,16+y*.7]);
-}
 const coordinates={
  Mumbai:[19.08,72.88],Pune:[18.52,73.86],Goa:[15.49,73.82],Kochi:[9.93,76.27],
  Manipal:[13.35,74.79],Udupi:[13.34,74.75],Gokarna:[14.55,74.32],Kundadri:[13.55,75.17],
@@ -74,7 +61,7 @@ const journeys=india.list.slice(1).map(([to],i)=>{
 let flightFrame,view=0,inSight=false;
 const played=[false,false];
 const jet=new Path2D('M44 0 Q41 -6 30 -6 H11 L-12 -36 H-20 L-10 -6 L-29 -4 L-38 -15 H-44 L-40 0 L-44 15 H-38 L-29 4 L-10 6 L-20 36 H-12 L11 6 H30 Q41 6 44 0');
-function marker([x,y,angle],mode,opacity){
+function marker([x,y,angle],opacity){
  if(!opacity)return;
  const navy='#14243e';
  brush.save();
@@ -86,7 +73,7 @@ function marker([x,y,angle],mode,opacity){
  brush.shadowColor='#07142766';
  brush.shadowBlur=7;
  brush.shadowOffsetY=5;
- if(mode==='Flight'){
+
   brush.rotate(angle);
   brush.fillStyle='#fffdf5';
   brush.stroke(jet);
@@ -96,64 +83,81 @@ function marker([x,y,angle],mode,opacity){
   brush.fillRect(-39,-4,12,8);
   brush.fillStyle=navy;
   brush.fillRect(28,-4,5,8);
- }else{
-  const train=mode==='Train';
-  if(Math.cos(angle)<0)brush.scale(-1,1);
-  brush.translate(0,-24);
-  const body=new Path2D();
-  if(train){
-   body.moveTo(-47,-20);
-   body.lineTo(8,-20);
-   body.quadraticCurveTo(25,-20,46,6);
-   body.quadraticCurveTo(53,16,30,16);
-   body.lineTo(-47,16);
-   body.closePath();
-  }else body.roundRect(-39,-26,78,43,9);
-  brush.fillStyle=train?'#f5faff':'#ffbd46';
-  brush.fill(body);
-  brush.shadowColor='transparent';
-  brush.stroke(body);
-  for(const cx of [-25,22]){
-   brush.fillStyle=navy;
-   brush.beginPath();
-   brush.arc(cx,17,8,0,2*Math.PI);
-   brush.fill();
-   brush.fillStyle='#dbe6f3';
-   brush.fillRect(cx-3,14,6,6);
-  }
-  brush.clip(body);
-  brush.fillStyle=navy;
-  for(let i=0;i<3;i++)brush.fillRect((train?-40:-33)+i*15,train?-13:-19,11,train?12:17);
-  brush.fillRect(train?12:17,train?-14:-19,33,train?13:19);
-  brush.fillStyle=train?'#157ba3':'#c24128';
-  brush.fillRect(-50,5,100,6);
- }
  brush.restore();
 }
 const ease=t=>t*t*(3-2*t);
-function flight(progress){
- const locations=view?drawIndia():drawEarth(72+23*Math.sin(Math.PI*progress/4));
- const end=view?locations.length-1:locations.length;
- const leg=Math.min(Math.floor(progress),end-1);
- const fraction=progress-leg;
- const mode=view?journeys[leg].mode:'Flight';
- if(view){
-  const trip=journeys[leg];
-  const key=progress===Math.floor(progress)?'stop'+progress:'leg'+leg;
-  if($('#journey').dataset.key!==key){
-   $('#journey').dataset.key=key;
-   const caption=key.startsWith('stop')?locations[progress][0]:trip.from+' → '+trip.to+' · '+mode+' · '+trip.km+' km';
-   $('#journey').innerHTML=caption+'<span>Illustrative travel modes by straight-line distance</span>';
-  }
+const board=document.createElement('div');
+board.className='route-board';
+$('.mapPane').after(board);
+const narrow=matchMedia('(max-width:600px)');
+let segments,routeDot,routePosition=0;
+function drawRoute(){
+ const cols=narrow.matches?2:4;
+ const width=cols===2?340:800, step=cols===2?68:90;
+ const points=india.list.map((_,i)=>{
+  const row=Math.floor(i/cols), col=i%cols;
+  return [(row%2?cols-col-.5:col+.5)*width/cols,26+row*step];
+ });
+ const height=step*points.length/cols;
+ const paths=points.slice(1).map(([x,y],i)=>{
+  const [a,b]=points[i];
+  const turn=x<width/2?-1:1;
+  return a===x?`M${a} ${b}h${turn*30}a${step/2} ${step/2} 0 0 ${turn>0?1:0} 0 ${step}H${x}`:`M${a} ${b}H${x}`;
+ });
+ delete board.dataset.stop;
+ board.innerHTML=`<svg aria-hidden="true" viewBox="0 0 ${width} ${height}">
+ <path d="${paths.join(' ')}" stroke="#535d6d" fill="none" stroke-width="3"/>
+ <g fill="none" stroke="#c778dd" stroke-width="3">${paths.map(d=>`<path d="${d}" pathLength="1" stroke-dasharray="1"/>`).join('')}</g>
+ <circle r="10" fill="#c778dd" stroke="#282c33" stroke-width="3"/></svg>`;
+ segments=[...board.querySelectorAll('g path')];
+ routeDot=board.querySelector('circle');
+ points.forEach(([x,y],i)=>{
+  const button=document.createElement('button');
+  button.style.left=x/width*100+'%';
+  button.style.top=y/height*100+'%';
+  button.textContent=india.list[i][0];
+  button.onclick=()=>{cancelAnimationFrame(flightFrame);played[1]=true;route(i)};
+  board.append(button);
+ });
+ route(routePosition);
+}
+function route(progress){
+ routePosition=progress;
+ const leg=Math.min(Math.floor(progress),segments.length-1);
+ const t=progress-leg;
+ const path=segments[leg],point=path.getPointAtLength(path.getTotalLength()*t);
+ routeDot.setAttribute('cx',point.x);
+ routeDot.setAttribute('cy',point.y);
+ segments.forEach((line,i)=>line.style.strokeDashoffset=i<leg?0:i===leg?1-t:1);
+ const trip=journeys[leg];
+ const caption=trip.from+' → '+trip.to+' · '+trip.mode+' · '+trip.km+' km';
+ if($('#journey').dataset.key!==caption){
+  $('#journey').dataset.key=caption;
+  $('#journey').innerHTML=caption+'<span>Illustrative travel modes by straight-line distance</span>';
  }
+ const current=Math.floor(progress);
+ if(board.dataset.stop!==String(current)){
+  board.dataset.stop=current;
+  board.querySelectorAll('button').forEach((button,i)=>{
+   button.classList.toggle('visited',i<=current);
+   button.setAttribute('aria-pressed',i===current);
+  });
+ }
+}
+narrow.addEventListener('change',()=>{if(view)drawRoute()});
+function flight(progress){
+ if(view)return route(progress);
+ const locations=drawEarth(72+23*Math.sin(Math.PI*progress/4));
+ const leg=Math.min(Math.floor(progress),locations.length-1);
+ const fraction=progress-leg;
  brush.lineWidth=4;
- brush.strokeStyle=view?'#ae391d':'#ffcc81';
+ brush.strokeStyle='#ffcc81';
  brush.lineCap="round";
  let plane;
  for(let i=0;i<=leg;i++){
   const [,x,y]=locations[i], [,tx,ty]=locations[(i+1)%locations.length];
   const dx=tx-x,dy=ty-y;
-  const arc=view&&journeys[i].mode!=='Flight'?0:Math.min(view?35:74,Math.hypot(dx,dy)*.42);
+  const arc=Math.min(74,Math.hypot(dx,dy)*.42);
   const t=i===leg?fraction:1;
   if(i===leg && t<1){
    brush.save();
@@ -183,7 +187,7 @@ function flight(progress){
   brush.lineWidth=2;
   brush.stroke();
  });
- marker(plane,mode,ease(Math.min(1,fraction*35,(1-fraction)*35)));
+ marker(plane,ease(Math.min(1,fraction*35,(1-fraction)*35)));
  if($('#mapLabel').textContent!==locations[current][0]){
   $('#mapLabel').textContent=locations[current][0];
   all('#places button').forEach((button,index)=>button.setAttribute('aria-pressed',index===current));
@@ -211,8 +215,10 @@ function atlas(index){
  if(index!==view)reveal();
  cancelAnimationFrame(flightFrame);
  view=index;
+ $('.atlas').classList.toggle('domestic',!!view);
+ if(view)drawRoute();
  $('#journey').hidden=!view;
- $('#replay').textContent=view?'Replay journey ↻':'Replay flight ↻';
+ $('#replay').textContent=view?'Replay journey':'Replay flight ↻';
  all('.atlas .switch button').forEach((button,i)=>button.setAttribute('aria-pressed',i===view));
  const list=view?india.list:stops;
  globe.setAttribute('aria-label',(view?'Journey through ':'Flight through ')+list.map(point=>point[0]).join(', '));
@@ -224,7 +230,7 @@ function atlas(index){
  }));
  $('#mapLabel').textContent='';
  flight(played[view]?(view?india.list.length-1:stops.length):0);
- if(inSight&&!played[view])replay();
+ if(!played[view]&&(inSight||view))replay();
 
 }
 $('#replay').onclick=replay;

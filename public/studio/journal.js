@@ -60,7 +60,7 @@ if(document.documentElement.classList.contains('travel-page')){
  }
  filters.firstChild.click();
  const mapScript=document.createElement('script');
- mapScript.src='/studio/travel.js?v=7';
+ mapScript.src='/studio/travel.js?v=8';
  document.body.append(mapScript);
  }
 }else{
