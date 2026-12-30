@@ -56,6 +56,21 @@ function drawIndia(){
  brush.restore();
  return india.list.map(([name,x,y])=>[name,48+x*.7,16+y*.7]);
 }
+const coordinates={
+ Mumbai:[19.08,72.88],Pune:[18.52,73.86],Goa:[15.49,73.82],Kochi:[9.93,76.27],
+ Manipal:[13.35,74.79],Udupi:[13.34,74.75],Gokarna:[14.55,74.32],Kundadri:[13.55,75.17],
+ Kodachadri:[13.86,74.87],Hyderabad:[17.39,78.49],Visakhapatnam:[17.69,83.22],
+ Vijayawada:[16.51,80.65],Guntur:[16.31,80.44],Bapatla:[15.91,80.47],
+ Tirupati:[13.63,79.42],Kanyakumari:[8.09,77.54]
+};
+const journeys=india.list.slice(1).map(([to],i)=>{
+ const from=india.list[i][0];
+ const [lat,lon]=coordinates[from], [nextLat,nextLon]=coordinates[to];
+ const a=Math.sin((nextLat-lat)*radians/2)**2+Math.cos(lat*radians)*Math.cos(nextLat*radians)*Math.sin((nextLon-lon)*radians/2)**2;
+ const km=Math.round(12742*Math.asin(Math.sqrt(a)));
+ const mode=km<180?'Bus':km<550?'Train':'Flight';
+ return {from,to,km,mode};
+});
 let flightFrame,view=0,inSight=false;
 const played=[false,false];
 function flight(progress){
@@ -63,6 +78,16 @@ function flight(progress){
  const end=view?locations.length-1:locations.length;
  const leg=Math.min(Math.floor(progress),end-1);
  const fraction=progress-leg;
+ const mode=view?journeys[leg].mode:'Flight';
+ if(view){
+  const trip=journeys[leg];
+  const key=progress===Math.floor(progress)?'stop'+progress:'leg'+leg;
+  if($('#journey').dataset.key!==key){
+   $('#journey').dataset.key=key;
+   const caption=key.startsWith('stop')?locations[progress][0]:trip.from+' → '+trip.to+' · '+mode+' · '+trip.km+' km';
+   $('#journey').innerHTML=caption+'<span>Illustrative travel modes by straight-line distance</span>';
+  }
+ }
  brush.lineWidth=4;
  brush.strokeStyle=view?'#ae391d':'#ffcc81';
  brush.setLineDash([7,6]);
@@ -70,7 +95,7 @@ function flight(progress){
  for(let i=0;i<=leg;i++){
   const [,x,y]=locations[i], [,tx,ty]=locations[(i+1)%locations.length];
   const dx=tx-x,dy=ty-y;
-  const arc=Math.min(view?35:74,Math.hypot(dx,dy)*.42);
+  const arc=view&&journeys[i].mode!=='Flight'?0:Math.min(view?35:74,Math.hypot(dx,dy)*.42);
   const t=i===leg?fraction:1;
   const px=x+t*dx,py=y+t*dy-4*arc*t*(1-t);
   brush.beginPath();
@@ -92,9 +117,16 @@ function flight(progress){
  });
  brush.save();
  brush.translate(plane[0],plane[1]);
+ if(mode==='Flight'){
  brush.rotate(plane[2]);
  brush.fillStyle=view?'#172855':'white';
  brush.fill(new Path2D('M31 0 Q29 -5 21 -5 L6 -5 L-10 -26 L-16 -26 L-9 -5 L-23 -4 L-30 -12 L-34 -12 L-30 0 L-34 12 L-30 12 L-23 4 L-9 5 L-16 26 L-10 26 L6 5 L21 5 Q29 5 31 0'));
+ }else{
+  brush.font='56px sans-serif';
+  brush.textAlign='center';
+  brush.textBaseline='middle';
+  brush.fillText(mode==='Bus'?'🚌':'🚆',0,0);
+ }
  brush.restore();
  if($('#mapLabel').textContent!==locations[current][0]){
   $('#mapLabel').textContent=locations[current][0];
@@ -116,9 +148,11 @@ function replay(){
 function atlas(index){
  cancelAnimationFrame(flightFrame);
  view=index;
+ $('#journey').hidden=!view;
+ $('#replay').textContent=view?'Replay journey ↻':'Replay flight ↻';
  all('.atlas .switch button').forEach((button,i)=>button.setAttribute('aria-pressed',i===view));
  const list=view?india.list:stops;
- globe.setAttribute('aria-label','Flight through '+list.map(point=>point[0]).join(', '));
+ globe.setAttribute('aria-label',(view?'Journey through ':'Flight through ')+list.map(point=>point[0]).join(', '));
  $('#places').replaceChildren(...list.map(([name],i)=>{
   const button=document.createElement('button');
   button.textContent=name;

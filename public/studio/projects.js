@@ -125,9 +125,9 @@ const examples=[
  ['Deepfake Detection','swap','Compare the same FF++ frame with two DF40 face swaps. Drag the divider across the eyes and mouth to see what each method changes.',['Real','UniFace','SimSwap'],['FF++ · Real','Real | UniFace','Real | SimSwap'],'Crops from the DF40 face-swap comparison by Yan et al., first column, real and corresponding UniFace and SimSwap rows. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.','https://github.com/YZY-stack/DF40/blob/main/df40_figs/df40_figs/fs_visual.png','DF40 source panel'],
  ['Face Match','match','What changes when the expression changes? Compare two captures of the same subject, then switch to a different person.',['Same person','Different person'],['Same subject · s1 / s1','Different subjects · s1 / s5'],'Olivetti Research Laboratory, Cambridge. Dataset subject labels provide the answer. No biometric score is computed.','https://www.cl.cam.ac.uk/research/dtg/attarchive/facedatabase.html','AT&T Database of Faces'],
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
- ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample identity card','Name and ID located','Name and ID obscured'],'The page visually hides fictional values. They remain in the sample source.'],
+ ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
  ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities','JSON'],['Read the document','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
- ['Document Identification','passport','Which document is this? Combine title words, field layout and machine-readable patterns to choose the right extraction workflow.',['Passport','ID card'],['Passport · Title and MRZ','ID card · Title and layout'],'These are synthetic document templates. Classification describes the type, not authenticity.'],
+ ['Document Identification','passport','The passport model responds most strongly to the two machine-readable lines at the bottom. Select Passport and turn on Grad-CAM to see which regions contributed to the score.',['Passport','Identity card'],['Passport','Identity card'],'Precomputed Grad-CAM from a small demonstration CNN trained on eight other DocXPand templates. Portrait-region features were excluded. The example explains one model score and does not establish general accuracy or document authenticity.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
 // The example uses a 500 x 320 document coordinate system.
@@ -142,7 +142,7 @@ const ocrSample={
 function renderOCR(index){
  if(index===3)return '<pre tabindex="0" class="ocr-json">'+JSON.stringify(ocrSample,null,2)+'</pre>';
  const labels=['PERSON','ADDRESS','DATE','ID'];
- if(!index)return '<div class="spec"><div>'+ocrSample.rec_texts.map(text=>'<span>'+text+'</span>').join('')+'</div></div>';
+ if(!index)return '<div class="form-sheet"><header>Applicant details <small>SAMPLE</small></header>'+ocrSample.rec_texts.map((text,i)=>'<div><span>'+['Name','Address','Birth date','Reference'][i]+'</span>'+text+'</div>').join('')+'</div>';
  return '<div class="entities">'+ocrSample.rec_texts.map((text,i)=>{
   const label=index===2?labels[i]:(ocrSample.rec_scores[i]*100).toFixed(1)+'%';
   return '<div style="animation-delay:'+i*.1+'s"><b>'+label+'</b>'+text+'</div>';
@@ -153,13 +153,12 @@ function visual(type,index){
  if(type==='swap')return '<div class="wipe"><div></div></div>'+(index?'<input aria-label="Compare real and swapped frames" type="range" value="50">':'');
  if(type==='match')return '<div class="compare"><img src="/studio/orl-ref.png" alt="Reference subject"><img src="/studio/orl-'+(index?'other':'same')+'.png" alt="Comparison subject"></div>';
  if(type==='skin')return '<div class="lesion"><img src="/studio/lesion.jpg" alt="Dermoscopy image ISIC 0000004"><img src="/studio/lesion-mask.png" alt="Reference segmentation mask"></div>';
- if(type==='passport')return '<div class="document"><img src="/studio/'+(index?'identification':'passport')+'.png" alt="Fictional document"><i></i><b>'+(index?'IDENTITY CARD + ID fields':'PASSPORT + two MRZ lines')+'</b></div>';
+ if(type==='passport')return '<div class="paper-image"><img src="/studio/'+(index===1?'identification.webp':'passport.webp')+'" alt="'+(index===1?'Identity card':'Passport')+'">'+(index===2?'<img class="activation" src="/studio/passport-cam.png" alt="Grad-CAM showing peak activation on the two bottom lines">':'')+'</div>';
  if(type==='bill'&&index===3)return '<div class="pay">Basic pay ₹50,000<br>Policy · 40% of basic pay<br>Expected HRA ₹20,000<br>Listed HRA ₹24,000<br><b>Review ₹4,000 difference</b></div>';
  if(type==='receipt')return renderOCR(index);
- const hide=type==='mask'&&index===2;
- const changed=type==='bill'&&index;
- if(type==='mask')return '<div class="spec"><div><b>'+(hide?'██████':'Lea Simon')+'</b><span>Residence permit</span><em>Valid to 2031</em><b>'+(hide?'██████':'TEST 518')+'</b></div></div>';
- return '<div class="spec"><div><b>'+ 'Ana Reyes'+'</b><span>8 Lake Road, Pune</span><em>'+(changed?'12 May 1991':'12 May 1994')+'</em><b>'+'DEMO 042'+'</b></div></div>';
+ if(type==='mask')return '<div class="paper-image"><img src="/studio/permit.webp" alt="Fictional residence permit">'+(index?'<i class="field-id"></i><i class="field-name"></i>':'')+'</div>';
+ return '<div class="paper-image"><img src="/studio/specimen.webp" alt="Sample identity document"><span class="dob">'+(index?'12 May 1991':'12 May 1994')+'</span></div>';
+
 }
 function buildExample([title,type,copy,labels,results,privacy,url,source]){
  const card=document.createElement('article');
@@ -170,13 +169,40 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
  demo.append(card.querySelector('.preview'),card.querySelector('.choices'));
  card.prepend(demo);
  const preview=demo.querySelector('.preview'),buttons=demo.querySelector('.choices');
+ const explain=document.createElement('button');
+ if(type==='passport'){
+  explain.className='explain-map';
+  explain.textContent='Show Grad-CAM';
+  explain.onclick=()=>choose(preview.dataset.state==='2'?0:2);
+  card.querySelector('p').after(explain);
+ }
  function choose(index){
+  const heat=type==='passport'&&index===2;
+  if(type==='passport'){
+   explain.hidden=index===1;
+   explain.setAttribute('aria-pressed',heat);
+   explain.textContent=heat?'Hide Grad-CAM':'Show Grad-CAM';
+  }
   preview.dataset.state=index;
-  preview.innerHTML=visual(type,index)+'<output>'+results[index]+'</output>';
+  preview.innerHTML=visual(type,index)+'<output>'+results[heat?0:index]+'</output>';
+  const images=[...preview.querySelectorAll('.paper-image img')];
+  if(images.length){
+   preview.classList.add('loading-sample');
+   Promise.all(images.map(image=>image.decode())).then(()=>{
+    if(preview.contains(images[0]))preview.classList.remove('loading-sample');
+   }).catch(()=>{
+    if(!preview.contains(images[0]))return;
+    preview.classList.remove('loading-sample');
+    const retry=document.createElement('button');
+    retry.textContent='Reload sample';
+    retry.onclick=()=>choose(index);
+    preview.replaceChildren(retry);
+   });
+  }else preview.classList.remove('loading-sample');
   const slider=preview.querySelector('input');
   if(slider)slider.oninput=()=>preview.style.setProperty('--split',slider.value+'%');
   preview.style.removeProperty('--split');
-  [...buttons.children].forEach((button,i)=>button.setAttribute('aria-pressed',index===i));
+  [...buttons.children].forEach((button,i)=>button.setAttribute('aria-pressed',(heat?0:index)===i));
  }
  labels.forEach((label,index)=>{
   const button=document.createElement('button');
@@ -185,18 +211,19 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   buttons.append(button);
  });
  choose(0);
+ if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>The sample was held out of training. A convolutional classifier compared passport templates with other documents. For the passport score, I averaged the gradients for each of 48 feature maps, weighted their activations, then kept positive contributions. The colour scale is relative to this image. The model can learn template-specific patterns.</p></details>');
  if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 320 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
- if(['bill','receipt','mask','passport'].includes(type)){
-  privacy+=' Templates adapted from QuickSign DocXPand. <a href="/studio/docxpand-license.txt">MIT license</a>.';
+ if(['bill','mask','passport'].includes(type)){
+  privacy+=' Templates adapted from QuickSign DocXPand. <a href="/studio/docxpand-license.txt">Template license</a>.';
   url='https://github.com/QuickSign/docxpand';
   source='DocXPand templates';
  }
  addNote(card,privacy,url,source);
  const description=document.createElement('div');
  description.className='example-text';
- description.append(...card.querySelectorAll(':scope > h3,:scope > p,:scope > details'));
+ description.append(...card.querySelectorAll(':scope > h3,:scope > p,:scope > .explain-map,:scope > details'));
  card.append(description);
  return card;
 }
