@@ -60,30 +60,18 @@ const journeys=india.list.slice(1).map(([to],i)=>{
 });
 let flightFrame,view=0,inSight=false;
 const played=[false,false];
-const jet=new Path2D('M44 0 Q41 -6 30 -6 H11 L-12 -36 H-20 L-10 -6 L-29 -4 L-38 -15 H-44 L-40 0 L-44 15 H-38 L-29 4 L-10 6 L-20 36 H-12 L11 6 H30 Q41 6 44 0');
-function marker([x,y,angle],opacity){
- if(!opacity)return;
- const navy='#14243e';
- brush.save();
- brush.globalAlpha=opacity;
- brush.translate(x,y);
- brush.lineJoin='round';
- brush.strokeStyle=navy;
+function marker(x,y){
+ brush.beginPath();
+ brush.arc(x,y,26,0,2*Math.PI);
+ brush.fillStyle='#c778dd59';
+ brush.fill();
+ brush.beginPath();
+ brush.arc(x,y,12,0,2*Math.PI);
+ brush.fillStyle='#c778dd';
+ brush.fill();
  brush.lineWidth=4;
- brush.shadowColor='#07142766';
- brush.shadowBlur=7;
- brush.shadowOffsetY=5;
-
-  brush.rotate(angle);
-  brush.fillStyle='#fffdf5';
-  brush.stroke(jet);
-  brush.fill(jet);
-  brush.shadowColor='transparent';
-  brush.fillStyle='#ed5937';
-  brush.fillRect(-39,-4,12,8);
-  brush.fillStyle=navy;
-  brush.fillRect(28,-4,5,8);
- brush.restore();
+ brush.strokeStyle='white';
+ brush.stroke();
 }
 const ease=t=>t*t*(3-2*t);
 const board=document.createElement('div');
@@ -97,29 +85,39 @@ function drawRoute(){
   const [a,b]=points[i],bend=i%2?.24:-.27;
   return `M${a} ${b} Q${(a+x)/2+(y-b)*bend} ${(b+y)/2-(x-a)*bend} ${x} ${y}`;
  });
- board.innerHTML=`<svg viewBox="-30 -20 1060 1130" role="img" aria-label="India with routes between 16 stops">
+ const bounds='-60 -55 1120 1220';
+ board.innerHTML=`<div class="india-scene"><div class="relief">
+ ${Array.from({length:14},(_,i)=>`<svg aria-hidden="true" viewBox="${bounds}" style="transform:translateZ(-${(14-i)*1.5}px)"><use href="#indiaOutline" fill="hsl(251 23% ${24+i*1.6}%)" stroke="#655789" stroke-width="3"/></svg>`).join('')}
+ <svg viewBox="${bounds}" role="img" aria-label="India with routes between 16 stops">
  <defs>
- <linearGradient id="landTint" x2=".4" y2="1"><stop stop-color="#42485b"/><stop offset="1" stop-color="#353045"/></linearGradient>
+ <path id="indiaOutline" d="${india.shape}"/>
+ <linearGradient id="landTint" x2=".65" y2="1"><stop stop-color="#787792"/><stop offset=".55" stop-color="#484d69"/><stop offset="1" stop-color="#342c49"/></linearGradient>
  <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.8" fill="#abb2bf" opacity=".35"/></pattern>
  <mask id="progressMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1100">
  <g fill="none" stroke="white" stroke-width="12">${paths.map(d=>`<path d="${d}" pathLength="1" stroke-dasharray="1 1"/>`).join('')}</g></mask>
  </defs>
- <path id="indiaOutline" d="${india.shape}" stroke="#aaa1c1" stroke-width="2.5" fill="url(#landTint)"/>
+ <use href="#indiaOutline" stroke="#ded5f7" stroke-width="3" fill="url(#landTint)"/>
 
- <path fill="url(#gridDots)" d="${india.shape}"/>
+ <use href="#indiaOutline" fill="url(#gridDots)"/>
  <g fill="none" stroke-linecap="round" stroke-dasharray="1 13" stroke-width="6">
  <path d="${paths.join(' ')}" stroke="#9e92bc"/>
  <path d="${paths.join(' ')}" stroke="#ed9dff" mask="url(#progressMask)"/>
  </g>
  ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#282c33" stroke-width="2"/>`).join('')}
  <g class="route-dot"><circle r="26" fill="#c778dd" opacity=".35"/><circle r="12" fill="#c778dd" stroke="white" stroke-width="4"/></g>
- </svg><div class="stop-list"></div>`;
+ </svg></div></div><div class="stop-list"></div>`;
  segments=[...board.querySelectorAll('mask path')];
  routeDot=board.querySelector('.route-dot');
  india.list.forEach(([name],i)=>{
   const button=document.createElement('button');
   button.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${name}`;
-  button.onclick=()=>{cancelAnimationFrame(flightFrame);played[1]=true;route(i)};
+  button.onclick=()=>{
+   cancelAnimationFrame(flightFrame);
+   played[1]=true;
+   route(i);
+   const scene=board.querySelector('.india-scene');
+   if(scene.getBoundingClientRect().top<70)scene.scrollIntoView({block:'center',behavior:reduce?'instant':'smooth'});
+  };
   board.querySelector('.stop-list').append(button);
  });
 }
@@ -152,9 +150,10 @@ function flight(progress){
  const leg=Math.min(Math.floor(progress),locations.length-1);
  const fraction=progress-leg;
  brush.lineWidth=4;
- brush.strokeStyle='#ffcc81';
+ brush.strokeStyle='#ed9dff';
+ brush.setLineDash([1,13]);
  brush.lineCap="round";
- let plane;
+ let position;
  for(let i=0;i<=leg;i++){
   const [,x,y]=locations[i], [,tx,ty]=locations[(i+1)%locations.length];
   const dx=tx-x,dy=ty-y;
@@ -162,7 +161,7 @@ function flight(progress){
   const t=i===leg?fraction:1;
   if(i===leg && t<1){
    brush.save();
-   brush.setLineDash([5,10]);
+   brush.strokeStyle='#685884';
    brush.globalAlpha=.65;
    brush.beginPath();
    brush.moveTo(x,y);
@@ -175,20 +174,20 @@ function flight(progress){
   brush.moveTo(x,y);
   brush.quadraticCurveTo(x+t*dx/2,y+t*(dy/2-2*arc),px,py);
   brush.stroke();
-  plane=[px,py,Math.atan2(dy-4*arc*(1-2*t),dx)];
+  position=[px,py];
  }
  brush.setLineDash([]);
  const current=Math.floor(progress)%locations.length;
  locations.forEach(([name,x,y],index)=>{
   brush.beginPath();
-  brush.arc(x,y,index===current?12:6,0,2*Math.PI);
-  brush.fillStyle=index===current?'#eb532c':'#142c55';
+  brush.arc(x,y,6,0,2*Math.PI);
+  brush.fillStyle='#fff';
   brush.fill();
-  brush.strokeStyle='#fffdf5';
+  brush.strokeStyle='#282c33';
   brush.lineWidth=2;
   brush.stroke();
  });
- marker(plane,ease(Math.min(1,fraction*35,(1-fraction)*35)));
+ marker(...position);
  if($('#mapLabel').textContent!==locations[current][0]){
   $('#mapLabel').textContent=locations[current][0];
   all('#places button').forEach((button,index)=>button.setAttribute('aria-pressed',index===current));
@@ -222,7 +221,7 @@ function atlas(index){
   board.querySelector('.stop-list').before($('#journey'),$('#replay'));
  }else $('.atlas').append($('#journey'),$('#replay'));
  $('#journey').hidden=!view;
- $('#replay').textContent=view?'Replay journey':'Replay flight ↻';
+ $('#replay').textContent='Replay journey';
  all('.atlas .switch button').forEach((button,i)=>button.setAttribute('aria-pressed',i===view));
  const list=view?india.list:stops;
  globe.setAttribute('aria-label',(view?'Journey through ':'Flight through ')+list.map(point=>point[0]).join(', '));

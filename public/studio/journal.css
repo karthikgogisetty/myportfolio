@@ -61,7 +61,7 @@
 .travel-page .atlas.domestic .switch{align-self:center;justify-content:center}
 .travel-page .atlas.domestic .switch{width:min(100%,440px)}
 .domestic .route-board{display:grid;width:100%;grid-template-columns:1.2fr 1fr;align-items:center;gap:24px}
-.route-board svg{width:100%;display:block}
+.india-scene{width:100%;display:block}
 .stop-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .stop-list button{display:flex;align-items:center;gap:10px;text-align:left;padding:14px 4px;border-bottom:1px solid #454b57;font:14px monospace;color:#abb2bf}
 .stop-list button small{display:inline;color:#8b91a1;font:11px monospace;margin:0}
@@ -69,13 +69,13 @@
 .stop-list button[aria-pressed=true]{color:white;background:#393244;border-color:var(--ink)}
 @media(max-width:850px){
  .domestic .route-board{grid-template-columns:1fr;gap:10px}
- .route-board svg{max-width:430px;margin:auto}
+ .india-scene{max-width:430px;margin:auto}
  .stop-list button{font-size:clamp(11px,3.4vw,14px);gap:6px;padding:11px 1px}
 }
 
 @media(min-width:851px){
  .domestic .route-board{grid-template-rows:1fr auto auto 1fr;gap:12px 24px}
- .route-board svg{grid-column:1;grid-row:1/5}
+ .india-scene{grid-column:1;grid-row:1/5}
  .stop-list{grid-column:2;grid-row:2}
  .route-board #journey{grid-column:2;grid-row:3}
  .route-board #replay{grid-column:2;grid-row:4;align-self:start}
@@ -83,3 +83,12 @@
 .route-board #journey{min-height:44px}
 .route-board #replay{padding:8px}
 @media(max-width:365px){.journal-menu{gap:9px}.journal-menu a{font-size:12px}}
+
+.india-scene{perspective:1100px;aspect-ratio:1120/1220}
+.relief{height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(24deg) rotateZ(-5deg)}
+.relief svg{position:absolute;inset:0;width:100%;height:100%}
+.relief svg:first-child{filter:drop-shadow(0 26px 18px #10121cc9)}
+@media(prefers-reduced-motion:no-preference){
+ .relief{animation:map-tilt 16s ease-in-out infinite alternate}
+ @keyframes map-tilt{from{transform:rotateX(21deg) rotateY(-5deg) rotateZ(-4deg)}to{transform:rotateX(28deg) rotateY(5deg) rotateZ(2deg)}}
+}

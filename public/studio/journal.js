@@ -70,7 +70,7 @@ function initGallery(){
  chapter('India',indiaPhotos,thailand.length,intro);
  routes.insertAdjacentHTML('beforebegin','<h2 class="route-title">routes</h2>');
  const script=document.createElement('script');
- script.src='/studio/travel.js?v=10';
+ script.src='/studio/travel.js?v=11';
  document.body.append(script);
  if(['#india','#thailand','#routes'].includes(location.hash))$(location.hash).scrollIntoView();
 }
