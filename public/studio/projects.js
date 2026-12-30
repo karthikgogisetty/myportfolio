@@ -2,9 +2,9 @@ const systems = [
  {
   title:'AI Governance',intro:'Who can use a model, which tools can it call, and what leaves the organisation? Follow a support request through AgentGateway.',
   source:'https://agentgateway.dev/docs/kubernetes/latest/documentation/mcp/tool-access/',
-  options:['Read an order','Attempt a refund','Send raw PII'],
+  options:['Track a parcel','Refund ₹850','Send raw PII'],
   steps:[
-   ['LLM application','A support agent asks for help with order 042. The app attaches the user’s identity and a trace ID.'],
+   ['LLM application','A support agent asks whether order PUN-042 has left Pune. The app attaches the user’s identity and a trace ID.'],
    ['AgentGateway','Verify the token issuer, audience and expiry. Map the caller to the support role. Reject invalid credentials before routing.'],
    ['Data policy','Remove unnecessary identifiers. Only the order reference and task are needed for this lookup.'],
    ['Model route','Apply the approved model list and token budget. The model proposes a tool call. It has no direct connection to the order database.'],
@@ -15,9 +15,9 @@ const systems = [
   ]
  },
  {
-  title:'MLOps',intro:'A spike in unreadable IDs starts the next training cycle. I worked with our tech leads to connect production signals, dataset versions, model runs and releases.',
+  title:'MLOps',intro:'A spike in unreadable driving licences starts the next training cycle. I worked with our tech leads to connect production signals, dataset versions, model runs and releases.',
   source:'https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning',
-  options:['GCP release','AWS release','Failed evaluation'],
+  options:['GCP · Mumbai','AWS · Mumbai','Failed evaluation'],
   steps:[
    ['Production signals','Group review outcomes by model version, document type and capture conditions. A cluster of glare-related failures becomes a sampling request.'],
    ['Collect examples','Use approved references to collect representative failures and successful controls. Check permissions, remove duplicates and separate the holdout set.'],
@@ -33,9 +33,9 @@ const systems = [
  {
   title:'Single-Tenant Deployments',intro:'I help deploy solutions inside a client’s own cloud. Follow a request across the private network, application, model and storage boundaries.',
   source:'https://docs.cloud.google.com/vpc/docs/private-service-connect-deployments',
-  options:['GCP project','AWS account'],
+  options:['GCP · Mumbai','AWS · Mumbai'],
   steps:[
-   ['Client boundary','Provision a dedicated client project and VPC. Scope service accounts and network rules to that environment.','Provision a dedicated client account and VPC. Restrict runtime roles and security groups to that account.'],
+   ['Client boundary','In this Mumbai example, provision a dedicated client project and VPC. Scope service accounts and network rules to that environment.','Provision a dedicated client account and VPC. Restrict runtime roles and security groups to that account.'],
    ['Private entry','A consumer endpoint reaches the service attachment through Private Service Connect. An internal load balancer routes requests.','An interface endpoint reaches a PrivateLink endpoint service backed by a Network Load Balancer.'],
    ['API workload','A GKE workload authenticates the caller, validates the request schema and issues a trace ID.','An EKS workload authenticates the caller, validates the request schema and issues a trace ID.'],
    ['Inference','Private worker nodes fetch an approved model revision from Cloud Storage using Workload Identity Federation for GKE.','Private workers fetch the pinned model from S3 through a VPC endpoint using an EKS Pod Identity role.'],
@@ -64,12 +64,12 @@ function buildSystem(system){
   const nodes=system.steps.map(([label,description,aws])=>[label,scenario===1&&aws?aws:description]);
   let denied=-1;
   if(governance&&scenario===1){
-   nodes[0][1]='A support agent asks to refund order 042. The application sends a request under a read-only support identity.';
+   nodes[0][1]='A support agent asks to refund order PUN-042. The application sends a request under a read-only support identity.';
    nodes[4]=['Refund denied','The requested orders.refund tool requires a finance role. AgentGateway denies the call before the MCP server receives it.'];
    denied=4;
   }
   if(governance&&scenario===2){
-   nodes[0][1]='A user pastes a customer record containing a raw ID number into a support request.';
+   nodes[0][1]='A user pastes a customer record containing an unmasked PAN into a support request.';
    nodes[2]=['PII blocked','The input policy rejects raw identifiers. No prompt reaches a model and no MCP tool runs.'];
    denied=2;
   }
@@ -122,12 +122,12 @@ function addNote(card,text,url,label){
 }
 const examples=[
  ['Merchant Intelligence','shop','I led Shop AI. It combines merchant photos to check image quality, capture authenticity, signage, inventory and business type. Here’s one shop in Vasai.',['Signboard','Inventory','MCC'],['Vardhman’s Super Mart','Packaged goods and sacks','Suggested MCC 5411 · Grocery'],'Photo by Renzilde, displayed with illustrative overlays. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. <a href="https://www.visa.com/vcom-assets/content/dam/VCOM/download/merchants/visa-merchant-data-standards-manual.pdf">Visa MCC manual</a>.','https://commons.wikimedia.org/wiki/File:Kirana_shop.jpg','Original shop photo'],
- ['Deepfake Detection','swap','Compare the same FF++ frame with two DF40 face swaps. Drag the divider across the eyes and mouth to see what each method changes.',['Real','UniFace','SimSwap'],['FF++ · Real','Real | UniFace','Real | SimSwap'],'Crops from the DF40 face-swap comparison by Yan et al., third column, real and corresponding UniFace and SimSwap rows. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.','https://github.com/YZY-stack/DF40/blob/main/df40_figs/df40_figs/fs_visual.png','DF40 source panel'],
- ['Face Match','match','Would you match these photos across different poses and expressions? Keep the reference fixed and switch the second photo to compare.',['Same person','Different person'],['Same person','Different people'],'The labels come from the example images of Barack Obama and Joe Biden. This demonstration does not compute biometric scores.','https://github.com/ageitgey/face_recognition/tree/master/examples','Face recognition sample photos'],
- ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
- ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
- ['Document OCR & NLP','receipt','A bank statement mixes names, dates and amounts. OCR reads the text, then NLP and the table layout tell a debit from a credit. Watch the boxes trace each detected line on a redacted statement.',['Scan','Text','Entities','JSON'],['47 text regions','Recognised lines','NLP · Entity labels','OCR · JSON'],'American Farmland Trust sample, cropped and redacted before offline Apple Vision OCR. The animation replays saved results. Entity labels are illustrative.','https://rvs.umn.edu/Uploads/EducationalMaterials/fa97e107-373f-43c3-b26b-420a60f46e8a.pdf','Original sample statement'],
- ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Driving licence'],['Passport','Driving licence'],'The Maharashtra licence is marked DEMO. Google Images was the search source. The original publisher is unknown. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
+ ['Deepfake Detection','swap','Drag the divider across the eyes and mouth in the AI illustration. Switch to UniFace or SimSwap to compare real FF++ footage with DF40 swaps.',['Illustration','UniFace','SimSwap','Real'],['AI illustration','Real | UniFace','Real | SimSwap','FF++ · Real'],'The first pair is AI-generated. The other tabs use crops from the DF40 face-swap comparison by Yan et al., third column, real and corresponding UniFace and SimSwap rows. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.','https://github.com/YZY-stack/DF40/blob/main/df40_figs/df40_figs/fs_visual.png','DF40 source panel'],
+ ['Face Match','match','Would you match these photos across different poses and expressions? Keep the reference fixed and switch the second photo to compare.',['Same person','Different person'],['Same person','Different people'],'These fictional AI portraits illustrate a comparison. No biometric score is computed.'],
+ ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample employee ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
+ ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample library card','Personal fields located','Personal fields masked'],'The page visually hides fictional values. They remain in the sample source.'],
+ ['Document OCR & NLP','receipt','A bank statement mixes names, dates and amounts. OCR reads the text, then NLP and the table layout tell a debit from a credit. Follow the boxes on a redacted statement, or select UPI to see a sample payment receipt.',['Scan','Text','Entities','JSON','UPI'],['47 text regions','Recognised lines','NLP · Entity labels','OCR · JSON','Illustrative UPI receipt'],'American Farmland Trust sample, cropped and redacted before offline Apple Vision OCR. The animation replays saved results. Entity labels and the UPI receipt are illustrative.','https://rvs.umn.edu/Uploads/EducationalMaterials/fa97e107-373f-43c3-b26b-420a60f46e8a.pdf','Original sample statement'],
+ ['Document Identification','passport','What separates a driving licence from a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Driving licence'],['Passport','Driving licence'],'The Maharashtra licence is marked DEMO. Google Images was the search source. The original publisher is unknown. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
 // Apple Vision results on the redacted 1760 × 1160 statement.
@@ -186,6 +186,12 @@ const ocrSample={
  rec_polys:bankLines.map(([,x,y,w,h])=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]])
 };
 function renderOCR(index){
+ if(index===4)return `<div class="upi-example">
+  <div>UPI payment <strong>₹850.00</strong></div>
+  <div>Merchant <b>Deccan Books</b></div>
+  <div>Location <b>Pune</b></div>
+  <div>Date <b>12 Jan 2026</b></div>
+  <div>Reference <b>DEMO–042</b></div></div>`;
  if(index===3)return '<pre tabindex="0" class="ocr-json">'+JSON.stringify(ocrSample,null,2)+'</pre>';
  if(!index)return `<div class="statement"><svg viewBox="0 0 1760 1160" role="img" aria-label="Redacted statement with detected text regions">
  <image href="/studio/statement.png" width="1760" height="1160"/>
@@ -209,17 +215,25 @@ function identificationPreview(index){
 }
 function visual(type,index){
  if(type==='shop')return '<div class="store"><i></i></div>';
- if(type==='swap')return '<div class="wipe"><div></div></div>'+(index?'<input aria-label="Compare real and swapped frames" type="range" value="50">':'');
+ if(type==='swap')return '<div class="wipe"><div></div></div>'+(index!==3?'<input aria-label="Compare portraits" type="range" value="50">':'');
  if(type==='match')return `<div class="compare">
-  <figure><img class="reference" src="/studio/obama.jpg" alt="Barack Obama smiling"><figcaption>Reference</figcaption></figure>
-  <figure><img class="${index?'other':'alternate'}" src="/studio/${index?'biden':'obama2'}.jpg" alt="${index?'Joe Biden':'Barack Obama speaking'}"><figcaption>Comparison</figcaption></figure>
+  <figure><div class="sample-portrait reference"></div><figcaption>Reference</figcaption></figure>
+  <figure><div class="sample-portrait ${index?'other':'alternate'}"></div><figcaption>Comparison</figcaption></figure>
  </div>`;
  if(type==='skin')return '<div class="lesion"><img src="/studio/lesion.jpg" alt="Dermoscopy image ISIC 0000004"><img src="/studio/lesion-mask.png" alt="Reference segmentation mask"></div>';
  if(type==='passport')return identificationPreview(index);
  if(type==='bill'&&index===3)return '<div class="pay">Basic pay ₹50,000<br>Policy · 40% of basic pay<br>Expected HRA ₹20,000<br>Listed HRA ₹24,000<br><b>Review ₹4,000 difference</b></div>';
  if(type==='receipt')return renderOCR(index);
- if(type==='mask')return '<div class="paper-image"><img src="/studio/permit.webp" alt="Fictional residence permit">'+(index?'<i class="field-id"></i><i class="field-name"></i>':'')+'</div>';
- return '<div class="paper-image"><img src="/studio/specimen.webp" alt="Sample identity document"><span class="dob">'+(index?'12 May 1991':'12 May 1994')+'</span></div>';
+ if(type==='mask')return `<div class="local-card library">
+  <div class="band">Deccan Reading Room <span>PUNE</span></div>
+  <div class="id-fields"><div class="sample-portrait other"></div>
+  <div>Member<b>Arjun Rao</b>Library number<b>PNQ–0842</b>Locality<b>Kothrud, Pune</b></div></div>
+  <div class="foot">Library membership · Sample</div></div>`;
+ return `<div class="local-card staff">
+  <div class="band">Sahyadri Design <span>MUMBAI</span></div>
+  <div class="id-fields"><div class="sample-portrait employee"></div>
+  <div>Employee<b>Neha Kulkarni</b>Staff ID<b>MUM–0172</b>Date of birth<b class="edit-date">${index?'12 May 1991':'12 May 1994'}</b></div></div>
+  <div class="foot">Employee identity card · Sample</div></div>`;
 
 }
 function buildExample([title,type,copy,labels,results,privacy,url,source]){
@@ -271,7 +285,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   button.onclick=()=>choose(index);
   buttons.append(button);
  });
- choose(0);
+ choose(type==='passport'?1:0);
  if(type==='receipt'){
   const observer=new IntersectionObserver(([entry])=>{
    if(!entry.isIntersecting)return;
@@ -285,7 +299,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
  if(type==='passport')privacy+=' Only the passport uses a DocXPand template.';
- if(['bill','mask','passport'].includes(type)){
+ if(type==='passport'){
   privacy+=' QuickSign DocXPand. <a href="/studio/docxpand-license.txt">Template license</a>.';
   url='https://github.com/QuickSign/docxpand';
   source='DocXPand templates';

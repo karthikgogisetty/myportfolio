@@ -305,19 +305,37 @@ blockquote{padding:20px;margin-bottom:68px}
 .receipt .spec>div{inset:21% 4% 22% 34%;background:#d9e6ee;padding:0 3%}
 .wipe{width:52%;height:auto;aspect-ratio:1;inset:2% auto auto 24%;background:var(--df-real) center/cover}
 .wipe div{background:var(--df-uniface) center/cover;clip-path:inset(0 0 0 var(--split,50%))}
-.swap[data-state="0"] .wipe div{display:none}
+.swap[data-state="3"] .wipe div{display:none}
 .swap[data-state="2"] .wipe div{background-image:var(--df-simswap)}
 .swap input{width:52%;left:24%;top:71%;margin:0}
 .compare{position:absolute;display:flex;justify-content:center;inset:4% 4% 19%;gap:4%}
 .compare figure{position:relative;width:44%;height:100%;margin:0;overflow:hidden;background:#242932;border:1px solid #616675}
-#cards .compare img{aspect-ratio:auto;transform:none;object-fit:contain;position:absolute;display:block;width:100%;height:auto;max-width:none;left:0;top:0}
-#cards .compare .reference{width:140%;left:-25%;top:0}
-#cards .compare .alternate{top:-14%}
-#cards .compare .other{width:121%;left:-18%;top:-5%}
+.sample-portrait{background:url(/studio/portraits.jpg) 0 0/200% 200%;aspect-ratio:1;width:100%}
+.sample-portrait.alternate{background-position:100% 0}
+.sample-portrait.other{background-position:0 100%}
+.sample-portrait.employee{background-position:100% 100%}
+.swap[data-state="0"] .wipe,.swap[data-state="0"] .wipe div{background:url(/studio/comparison.jpg) left center/200% 100%}
+.swap[data-state="0"] .wipe div{background-position:right center}
+.local-card{position:absolute;top:3%;left:50%;transform:translateX(-50%);height:77%;aspect-ratio:1.62;border-radius:2cqw;overflow:hidden;background:linear-gradient(115deg,#fffdf4,#f1dfc6);color:#273146;font:2.35cqw/1.12 Arial,sans-serif}
+.local-card .band,.local-card .foot{display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:20%;background:#125654;color:#fff;font:bold 3.3cqw Arial,sans-serif}
+.local-card .band span{font:2.1cqw monospace;letter-spacing:.08em}
+.local-card .foot{height:12%;font:2.1cqw monospace}
+.upi-example{position:absolute;inset:4% 12% 19%;background:#f7f6ee;color:#253745;padding:3% 5%;font:3cqw/1.5 monospace}
+.upi-example div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #a2b9b2;padding:1.4% 0}
+.upi-example strong{font-size:4.5cqw;color:#125654}
+.local-card .id-fields{display:flex;align-items:center;height:68%;padding:0 5%;gap:7%}
+.local-card .sample-portrait{width:39%;flex:none}
+.local-card b{display:block;margin-bottom:2%;font:bold 3.1cqw/1.14 Arial,sans-serif}
+.staff{background:linear-gradient(125deg,#e2efff,#f9fafc)}
+.staff .band,.staff .foot{background:#263d68}
+.bill[data-state="1"] .edit-date{background:#fff4cd;outline:1px dashed #b15123;transform:rotate(-2deg)}
+.bill[data-state="2"] .edit-date{font:italic bold 3.5cqw/1 Caveat,cursive;color:#27388d;transform:rotate(-5deg)}
+.mask[data-state="1"] .library :is(b,.sample-portrait){outline:2px solid #b63822}
+.mask[data-state="2"] .library :is(b,.sample-portrait){background:#171d26;color:transparent}
 .compare figcaption{position:absolute;bottom:0;left:0;right:0;background:#171d26d9;color:white;font:12px monospace;padding:6px;text-align:center}
 .compare figure+figure{animation:arrive .35s both}
 .swap .wipe:after{content:'';position:absolute;inset:0 auto 0 var(--split,50%);width:1px;background:white}
-.swap[data-state="0"] .wipe:after{display:none}
+.swap[data-state="3"] .wipe:after{display:none}
 
 .entities b{color:#73e7ca;margin-right:4%}
 .pay b{color:#ffac88}
@@ -429,4 +447,4 @@ $('#about h2').textContent=ME.aboutHeading;$('#about p').textContent=ME.about;
 $('#skills').innerHTML=SKILLS.map(s=>'<span>'+s+'</span>').join('');
 $('#steps').innerHTML=STEPS.map((s,i)=>'<div class=row><div class=num>'+(i+1)+'</div><div class=desc><h3>'+s.title+'</h3><p class=reveal>'+s.line+'</p></div><div class=icon></div></div>').join('');
 $('.social').innerHTML='<a href="'+ME.linkedin+'">LinkedIn <i class="arrow" aria-hidden="true"></i></a><a href="https://github.com/karthikgogisetty">GitHub <i class="arrow" aria-hidden="true"></i></a><a href="mailto:'+ME.email+'">'+ME.email+'</a>';
-</script><script src="/studio/projects.js?v=19"></script><script src="/studio/journal.js?v=7"></script></html>
+</script><script src="/studio/projects.js?v=21"></script><script src="/studio/journal.js?v=7"></script></html>
