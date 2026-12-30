@@ -73,30 +73,61 @@ const journeys=india.list.slice(1).map(([to],i)=>{
 });
 let flightFrame,view=0,inSight=false;
 const played=[false,false];
-const vehicles={
- Flight:new Path2D('M25 0 Q24 -4 17 -4 H6 L-7 -21 H-12 L-6 -4 L-17 -3 L-22 -9 H-25 L-22 0 L-25 9 H-22 L-17 3 L-6 4 L-12 21 H-7 L6 4 H17 Q24 4 25 0'),
- Bus:new Path2D('M-19 10 V-10 Q-19 -16 -13 -16 H11 Q16 -16 17 -10 L20 2 V10 Z M-15 -11 H-8 V-2 H-15 Z M-4 -11 H3 V-2 H-4 Z M7 -11 H13 L15 -2 H7 Z M-14 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M6 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0'),
- Train:new Path2D('M-16 5 V-12 Q-16 -19 0 -19 Q16 -19 16 -12 V5 Q16 10 10 10 H-10 Q-16 10 -16 5 M-11 -11 H11 V-2 H-11 Z M-11 4 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M6 4 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M-9 11 H-4 L-7 15 H7 L4 11 H9 L16 21 H10 L9 19 H-9 L-10 21 H-16 Z')
-};
+const jet=new Path2D('M44 0 Q41 -6 30 -6 H11 L-12 -36 H-20 L-10 -6 L-29 -4 L-38 -15 H-44 L-40 0 L-44 15 H-38 L-29 4 L-10 6 L-20 36 H-12 L11 6 H30 Q41 6 44 0');
 function marker([x,y,angle],mode,opacity){
+ if(!opacity)return;
+ const navy='#14243e';
  brush.save();
- brush.translate(x,y);
  brush.globalAlpha=opacity;
- brush.fillStyle='#242039';
- brush.strokeStyle='#e2baff';
+ brush.translate(x,y);
+ brush.lineJoin='round';
+ brush.strokeStyle=navy;
  brush.lineWidth=4;
- brush.beginPath();
- brush.moveTo(0,0);
- brush.lineTo(0,-29);
- brush.stroke();
- brush.translate(0,-58);
- brush.beginPath();
- brush.arc(0,0,33,0,2*Math.PI);
- brush.fill();
- brush.stroke();
- if(mode==='Flight')brush.rotate(angle);
- brush.fillStyle='#fff';
- brush.fill(vehicles[mode],'evenodd');
+ brush.shadowColor='#07142766';
+ brush.shadowBlur=7;
+ brush.shadowOffsetY=5;
+ if(mode==='Flight'){
+  brush.rotate(angle);
+  brush.fillStyle='#fffdf5';
+  brush.stroke(jet);
+  brush.fill(jet);
+  brush.shadowColor='transparent';
+  brush.fillStyle='#ed5937';
+  brush.fillRect(-39,-4,12,8);
+  brush.fillStyle=navy;
+  brush.fillRect(28,-4,5,8);
+ }else{
+  const train=mode==='Train';
+  if(Math.cos(angle)<0)brush.scale(-1,1);
+  brush.translate(0,-24);
+  const body=new Path2D();
+  if(train){
+   body.moveTo(-47,-20);
+   body.lineTo(8,-20);
+   body.quadraticCurveTo(25,-20,46,6);
+   body.quadraticCurveTo(53,16,30,16);
+   body.lineTo(-47,16);
+   body.closePath();
+  }else body.roundRect(-39,-26,78,43,9);
+  brush.fillStyle=train?'#f5faff':'#ffbd46';
+  brush.fill(body);
+  brush.shadowColor='transparent';
+  brush.stroke(body);
+  for(const cx of [-25,22]){
+   brush.fillStyle=navy;
+   brush.beginPath();
+   brush.arc(cx,17,8,0,2*Math.PI);
+   brush.fill();
+   brush.fillStyle='#dbe6f3';
+   brush.fillRect(cx-3,14,6,6);
+  }
+  brush.clip(body);
+  brush.fillStyle=navy;
+  for(let i=0;i<3;i++)brush.fillRect((train?-40:-33)+i*15,train?-13:-19,11,train?12:17);
+  brush.fillRect(train?12:17,train?-14:-19,33,train?13:19);
+  brush.fillStyle=train?'#157ba3':'#c24128';
+  brush.fillRect(-50,5,100,6);
+ }
  brush.restore();
 }
 const ease=t=>t*t*(3-2*t);
@@ -164,7 +195,7 @@ function replay(){
  const end=view?india.list.length-1:stops.length;
  let leg=0, start=performance.now();
  function tick(time){
-  const duration=view?1050+Math.min(950,journeys[leg].km*1.5):2450;
+  const duration=view?1550+Math.min(1050,journeys[leg].km*1.5):3100;
   const elapsed=Math.max(0,time-start);
   const progress=reduce?end:leg+ease(Math.min(1,elapsed/duration));
   if(elapsed>duration+420){leg++;start=time;}

@@ -361,7 +361,8 @@ blockquote{padding:20px;margin-bottom:68px}
 #journey{font:13px/1.6 monospace;color:#c5c9d3;text-align:center;margin-bottom:14px}
 #journey span{display:block;font-size:12px}
 #cards .explain-map{margin:10px 0 0;color:var(--ink);font:14px monospace;border:1px solid #84709e;padding:10px}
-#cards .explain-map[aria-pressed=true]{background:#584477;color:white}
+#cards .example-demo .explain-map{margin:0;border:0;border-top:1px solid #555c67;background:#20242d;color:#f4eeff;font:12px monospace;min-height:44px}
+#cards .explain-map span{display:inline-block;width:20%;height:8px;border-radius:5px;background:linear-gradient(90deg,#17378b,#008aff,#00ded5,#ffe841,#ff5c14,#e5102c)}
 </style><nav><a class=brand href="#home">Karthik</a><div><a href="#home">home</a><a href="#work">projects</a><a href="#about">about-me</a><a href="#travel">travel</a><a href="#contact">contacts</a></div><button id="menu" aria-expanded="false">Menu</button></nav>
 <aside class="links"><a href="https://github.com/karthikgogisetty" aria-label="GitHub">GH</a><a href="https://www.linkedin.com/in/karthik-gogisetty-a6772915b/" aria-label="LinkedIn">in</a><a href="mailto:karthikgogisetty@gmail.com" aria-label="Email">@</a></aside>
 <header id=home><div><h1>Karthik Gogisetty is an <span>AI/ML engineer</span> working in <span>computer vision</span> and <span>NLP.</span></h1>
@@ -419,4 +420,4 @@ function turnPhoto(n){film.scrollTo({left:((photoIndex()+n+photos.length)%photos
 function caption(){let j=Math.max(0,Math.min(photos.length-1,photoIndex()||0));$('#location').textContent=photos[j][0];$('#counter').textContent='0'+(j+1)+' / 07'}
 film.onscroll=caption;caption();
 
-</script><script src="/studio/projects.js?v=12"></script><script src="/studio/travel.js?v=6"></script></html>
+</script><script src="/studio/projects.js?v=13"></script><script src="/studio/travel.js?v=7"></script></html>

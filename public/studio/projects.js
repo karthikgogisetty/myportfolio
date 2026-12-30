@@ -127,7 +127,7 @@ const examples=[
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
  ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities','JSON'],['Read the document','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
- ['Document Identification','passport','The passport model responds most strongly to the two machine-readable lines at the bottom. Select Passport and turn on Grad-CAM to see which regions contributed to the score.',['Passport','Residence permit'],['Passport','Residence permit'],'The previews mask fictional details. Grad-CAM uses the original passport and comes from a small demonstration CNN trained on eight other DocXPand templates. Portrait-region features were excluded. The example explains one model score and does not establish general accuracy or document authenticity.'],
+ ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Residence permit'],['Passport','Residence permit'],'These fictional samples are masked for display. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
 // The example uses a 500 x 320 document coordinate system.
@@ -165,14 +165,14 @@ const passportFields=[
  [19,267,434,18], [19,292,434,18]
 ];
 function identificationPreview(index){
- const permit=index===1;
+ const permit=index%2===1;
  const image=permit?'permit-mrz.png':'passport.webp';
  const label=permit?'Residence permit':'Passport';
  const masks=(permit?permitFields:passportFields).map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`).join('');
  return `<div class="paper-image">
   <img src="/studio/${image}" alt="${label} with personal details masked">
   <svg class="document-cover" aria-hidden="true" viewBox="0 0 ${permit?'450 317':'480 338'}" preserveAspectRatio="none">${masks}</svg>
-  ${index===2?'<img class="activation" src="/studio/passport-cam.png" alt="Grad-CAM showing peak activation on the two bottom lines">':''}
+  ${index>=2?`<img class="activation" src="/studio/${permit?'permit':'passport'}-cam.png?v=2" alt="Grad-CAM for ${label}">`:''}
  </div>`;
 }
 function visual(type,index){
@@ -199,19 +199,18 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
  const explain=document.createElement('button');
  if(type==='passport'){
   explain.className='explain-map';
-  explain.textContent='Show Grad-CAM';
-  explain.onclick=()=>choose(preview.dataset.state==='2'?0:2);
-  card.querySelector('p').after(explain);
+  explain.onclick=()=>choose(Number(preview.dataset.state)%2,!showMap);
+  demo.append(explain);
  }
- function choose(index){
-  const heat=type==='passport'&&index===2;
+ let showMap=type==='passport';
+ function choose(index,heat=showMap){
+  showMap=heat;
   if(type==='passport'){
-   explain.hidden=index===1;
    explain.setAttribute('aria-pressed',heat);
-   explain.textContent=heat?'Hide Grad-CAM':'Show Grad-CAM';
+   explain.innerHTML=heat?'Grad-CAM · Low <span></span> High &nbsp; Hide':'Show Grad-CAM';
   }
-  preview.dataset.state=index;
-  preview.innerHTML=visual(type,index)+'<output>'+results[heat?0:index]+'</output>';
+  preview.dataset.state=heat?index+2:index;
+  preview.innerHTML=visual(type,heat?index+2:index)+'<output>'+results[index]+'</output>';
   const images=[...preview.querySelectorAll('.paper-image img')];
   if(images.length){
    preview.classList.add('loading-sample');
@@ -229,7 +228,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   const slider=preview.querySelector('input');
   if(slider)slider.oninput=()=>preview.style.setProperty('--split',slider.value+'%');
   preview.style.removeProperty('--split');
-  [...buttons.children].forEach((button,i)=>button.setAttribute('aria-pressed',(heat?0:index)===i));
+  [...buttons.children].forEach((button,i)=>button.setAttribute('aria-pressed',index===i));
  }
  labels.forEach((label,index)=>{
   const button=document.createElement('button');
@@ -238,7 +237,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   buttons.append(button);
  });
  choose(0);
- if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>The sample was held out of training. A convolutional classifier compared passport templates with other documents. For the passport score, I averaged the gradients for each of 48 feature maps, weighted their activations, then kept positive contributions. The colour scale is relative to this image. The model can learn template-specific patterns.</p></details>');
+ if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. Each map has its own scale. Red shows relative influence, not confidence. The maps were computed before display masking. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
  if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 320 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
