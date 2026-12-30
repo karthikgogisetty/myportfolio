@@ -1,0 +1,37 @@
+.travel-page body> :is(header,blockquote,#work,#about,#process,#contact,#demo-privacy){display:none!important}
+.travel-page #travel{margin-top:110px}
+.travel-page .journal{display:flex;flex-direction:column;gap:48px;margin-top:28px}
+.travel-page .atlas{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;grid-template-rows:auto auto auto 1fr;gap:16px 28px;border-block:1px solid #616675;padding:24px 0}
+.travel-page .mapPane{grid-column:1;grid-row:1/5;margin:0}
+.travel-page .atlas>*:not(.mapPane){grid-column:2;align-self:start}
+.travel-page #replay,.travel-page #journey{margin:0 auto}
+.travel-page .album{order:-1;max-width:none;width:100%}
+.trip-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.trip-gallery button{display:block;position:relative;width:100%;height:auto;text-align:left;border:1px solid #616675;overflow:hidden;padding:0;background:#242932;color:white}
+.trip-gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;transition:transform .4s}
+.trip-gallery button:first-child{grid-column:1/-1}
+.trip-gallery button:first-child img{aspect-ratio:2.6;object-position:center 54%}
+.trip-gallery button:hover img{transform:scale(1.03)}
+.trip-gallery span{display:flex;justify-content:space-between;align-items:center;position:relative;background:#242932;padding:14px;font:15px/1.4 monospace}
+.trip-gallery span:after,.travel-open{color:var(--ink);content:'↗'}
+.trip-gallery button:first-child span{position:absolute;bottom:0;left:0;background:#282c33ed;gap:24px}
+.travel-open{margin-left:12px;font:22px monospace}
+#viewer{width:min(92vw,560px);padding:0;border:1px solid #616675;background:#282c33;color:white}
+#viewer::backdrop{background:#10141be8}
+#viewer figure{padding:0;margin:0;transform:none;background:none}
+#viewer figure:before{display:none}
+#viewer #film img{height:min(72dvh,720px)!important;object-fit:contain;background:#171d26}
+#viewer figcaption,#viewer button,#viewer #counter{color:white;font-family:monospace}
+#viewer figcaption{padding:6px 12px}
+#viewer .dismiss{position:absolute;right:10px;top:10px;background:#282c33;z-index:1}
+@media(max-width:740px){
+ .trip-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .trip-gallery span{padding:9px;font-size:12px;min-height:52px}
+ .trip-gallery button:first-child img{aspect-ratio:1.35}
+ .trip-gallery button:first-child span{min-height:0}
+ .travel-page .atlas{display:flex;flex-direction:column}
+ .travel-page .atlas>*{width:100%}
+ .travel-page .atlas .switch{justify-content:center}
+ .travel-page #travel{margin-top:88px}
+}
+@media(prefers-reduced-motion:reduce){.trip-gallery img{transition:none}}
