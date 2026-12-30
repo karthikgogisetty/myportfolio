@@ -127,7 +127,7 @@ const examples=[
  ['Document Tampering','bill','I worked on localising edits across 14 ID types in Indonesia and the Philippines. Compare a pasted field, a handwritten change and a payroll consistency check.',['Original','Splice','Handwriting','HRA'],['Sample ID','Pasted birth date','Handwritten edit','Illustrative employer rule'],'HRA uses a fictional payroll policy.'],
  ['Document PII Masking','mask','I built a system that locates personal information on ID cards and masks it before storage or downstream processing.',['Source','Locate','Redact'],['Sample residence permit','Name and number located','Name and number masked'],'The page visually hides fictional values. They remain in the sample source.'],
  ['Document OCR & NLP','receipt','OCR reads the lines. Named entity recognition (NER) separates the person, address and date so an application can request only the fields it needs.',['Scan','Text','Entities','JSON'],['Read the document','Recognised lines','NLP · Entity labels','PaddleOCR · Sample output'],'Preset OCR and NLP output. The example uses fictional fields.'],
- ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Residence permit'],['Passport','Residence permit'],'These fictional samples are masked for display. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
+ ['Document Identification','passport','What makes this look like a passport? Switch documents to compare the regions that support each prediction. Warmer colours show a stronger contribution to the selected class.',['Passport','Residence permit'],['Passport','Residence permit'],'Both samples are fictional. The model saw the original templates during training. This illustrates its decisions on those examples, not accuracy on unseen documents.'],
  ['Melanoma Detection','skin','I trained a classifier on over 3,000 skin images. Here, a reference mask shows the lesion boundary on a confirmed melanoma example. Segmentation answers where the lesion is, while classification asks what it is.',['Image','Overlay','Binary mask'],['ISIC 0000004','Reference boundary','White = lesion · Black = background'],'ISIC 2018 Task 1, anonymous contributors, CC0. This is the published annotation, not a medical prediction. <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000004/">Image record</a>.','https://challenge.isic-archive.com/landing/2018/45/','ISIC segmentation task']
 ];
 // The example uses a 500 x 320 document coordinate system.
@@ -148,30 +148,12 @@ function renderOCR(index){
   return '<div style="animation-delay:'+i*.1+'s"><b>'+label+'</b>'+text+'</div>';
  }).join('')+'</div>';
 }
-// Regions in the 450 × 317 permit preview, in reading order.
-const permitFields=[
- [21,37,86,17], [7,56,135,171], [151,68,193,41],
- [151,129,39,16], [212,129,62,16], [360,129,73,16],
- [151,165,81,17], [360,165,77,17], [151,194,51,17],
- [278,198,68,25], [13,236,410,23], [13,264,410,23]
-];
-// Passport regions use a 480 × 338 preview.
-const passportFields=[
- [331,52,76,13], [6,65,144,184], [217,69,76,105],
- [152,78,65,13], [152,104,65,13], [152,130,55,14],
- [249,130,139,14], [152,155,34,14], [285,155,32,14],
- [152,181,34,14], [152,210,46,11], [152,233,34,14],
- [285,206,55,28], [454,103,23,209],
- [19,267,434,18], [19,292,434,18]
-];
 function identificationPreview(index){
  const permit=index%2===1;
  const image=permit?'permit-mrz.png':'passport.webp';
  const label=permit?'Residence permit':'Passport';
- const masks=(permit?permitFields:passportFields).map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`).join('');
  return `<div class="paper-image">
-  <img src="/studio/${image}" alt="${label} with personal details masked">
-  <svg class="document-cover" aria-hidden="true" viewBox="0 0 ${permit?'450 317':'480 338'}" preserveAspectRatio="none">${masks}</svg>
+  <img src="/studio/${image}" alt="${label}">
   ${index>=2?`<img class="activation" src="/studio/${permit?'permit':'passport'}-cam.png?v=2" alt="Grad-CAM for ${label}">`:''}
  </div>`;
 }
@@ -237,7 +219,7 @@ function buildExample([title,type,copy,labels,results,privacy,url,source]){
   buttons.append(button);
  });
  choose(0);
- if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. Each map has its own scale. Red shows relative influence, not confidence. The maps were computed before display masking. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
+ if(type==='passport')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How the map was computed</summary><p>A small CNN learned from two synthetic templates and shifted copies. For each class, Grad-CAM averages the score gradients over each of 48 final convolutional channels, weights the activations and keeps positive contributions. Each map has its own scale. Red shows relative influence, not confidence. <a href="https://arxiv.org/abs/1610.02391">Grad-CAM paper ↗</a></p></details>');
  if(type==='receipt')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Read the OCR output</summary><p>Each line in rec_texts pairs with a confidence in rec_scores and four corners in rec_polys at the same index. Coordinates use a 500 × 320 sample canvas. Entity labels come from a separate simulated NLP step.</p><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html">PaddleOCR output format ↗</a></details>');
  if(type==='bill')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>How to read these checks</summary><p>The payroll example assumes one employer sets housing allowance at 40% of basic pay. A mismatch prompts review. Tax exemption limits do not define a universal payroll rule.</p></details>');
  if(type==='shop')card.insertAdjacentHTML('beforeend','<details class="data-note"><summary>Ten Shop AI checks</summary><p>Shop presence, blur, live capture, sign visibility, board type, local name, English translation, inventory, billing counter and MCC. A suggested code needs confirmation against the merchant’s primary business.</p></details>');
