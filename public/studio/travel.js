@@ -139,7 +139,7 @@ function route(progress){
  const current=Math.floor(progress);
  if(board.dataset.stop!==String(current)){
   board.dataset.stop=current;
-  board.querySelectorAll('button').forEach((button,i)=>{
+  board.querySelectorAll('.stop-list button').forEach((button,i)=>{
    button.classList.toggle('visited',i<=current);
    button.setAttribute('aria-pressed',i===current);
   });
