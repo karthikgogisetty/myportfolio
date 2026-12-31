@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 218" width="960" height="218">
+<title>Karthik Gogisetty · Senior ML Engineer · Mumbai, India</title>
+<defs>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.4" fill="#606571"/></pattern>
+</defs>
+<rect width="960" height="218" rx="12" fill="#282c33"/>
+<path fill="url(#dots)" d="M648 18h288v180H648z"/>
+<g font-family="monospace" fill="#d795ef">
+ <text x="43" y="57" font-size="19"># computer vision / NLP / MLOps</text>
+ <text x="40" y="126" font-size="54" font-weight="bold" fill="white">Karthik Gogisetty</text>
+ <text x="43" y="173" font-size="22" fill="#c5cbd4">Senior ML Engineer · Mumbai, India</text>
+</g>
+<g stroke="#d795ef" fill="none" stroke-width="4">
+ <path d="M690 76V44h32m140 0h32v32m0 66v32h-32m-140 0h-32v-32"/>
+ <path d="M712 109Q792 25 872 109Q792 193 712 109Z" fill="#282c33"/>
+ <circle cx="792" cy="109" r="28" stroke="white"/>
+ <circle cx="792" cy="109" r="10" fill="#d795ef"/>
+</g></svg>

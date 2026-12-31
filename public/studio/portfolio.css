@@ -1,0 +1,23 @@
+.travel-page #blogs,.travel-page #self-study{display:none}
+#home .actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-start}
+#home .resume,.collection a:hover,#kavach a:hover{color:white;text-decoration:underline;text-underline-offset:5px}
+#home .resume{font:15px monospace}
+#kavach,.collection{font:16px/1.6 monospace;color:#abb2bf;overflow-wrap:anywhere}
+#kavach{display:grid;grid-template-columns:1fr 2fr;gap:32px;align-items:center;border:1px solid #67707f;margin:32px 0 20px;padding:clamp(20px,4vw,48px);background:linear-gradient(120deg,#372e40,#242831 65%)}
+#kavach h3{font:600 clamp(36px,5vw,64px)/1.1 monospace;letter-spacing:-.06em;color:white;margin:0 0 10px}
+#kavach strong,.collection span,#kavach a,.collection>a{color:var(--ink)}
+#kavach p{margin:0 0 14px}
+.collection a.entry{display:grid;grid-template-columns:1fr 1.55fr auto;align-items:baseline;gap:22px;padding:22px 0;border-top:1px solid #545b65;color:#abb2bf}
+.collection .entry b{color:white;font:600 19px/1.4 monospace}
+.collection a.entry:hover{text-decoration:none;background:#ffffff05}
+.collection a.entry:hover b{color:var(--ink)}
+.collection h3{font:600 22px monospace;color:white;margin:44px 0 22px}
+.collection h2{margin-bottom:28px}
+#work .collection{margin-bottom:54px}
+#blogs .entry{grid-template-columns:150px 1fr auto}
+@media(max-width:940px) and (min-width:741px){nav div{gap:10px;font-size:13px}}
+@media(max-width:740px){
+ #kavach,.collection a.entry,#blogs .entry{grid-template-columns:1fr;gap:10px}
+ .collection .entry span{font-size:14px}
+ nav.open div{max-height:80svh;overflow:auto}
+}

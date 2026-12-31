@@ -398,13 +398,35 @@ blockquote{padding:20px;margin-bottom:68px}
 #cards .example-demo .explain-map{margin:0;border:0;border-top:1px solid #555c67;background:#20242d;color:#f4eeff;font:12px monospace;min-height:44px}
 #cards .explain-map span{display:inline-block;width:20%;height:8px;border-radius:5px;background:linear-gradient(90deg,#17378b,#008aff,#00ded5,#ffe841,#ff5c14,#e5102c)}
 </style><link rel="stylesheet" href="/studio/journal.css?v=6">
-<script>if(new URLSearchParams(location.search).get('view')==='travel')document.documentElement.classList.add('travel-page');</script><nav><a class=brand href="#home">Karthik</a><div><a href="#home">home</a><a href="#work">projects</a><a href="#about">about-me</a><a href="#contact">contacts</a><a href="#travel">travel</a></div><button id="menu" aria-expanded="false">Menu</button></nav>
+<link rel="stylesheet" href="/studio/portfolio.css">
+<script>if(new URLSearchParams(location.search).get('view')==='travel')document.documentElement.classList.add('travel-page');</script><nav><a class=brand href="#home">Karthik</a><div><a href="#home">home</a><a href="#work">projects</a><a href="#self-study">self-study</a><a href="#blogs">blogs</a><a href="#about">about</a><a href="#contact">contact</a><a href="#travel">travel</a></div><button id="menu" aria-expanded="false">Menu</button></nav>
 <aside class="links"><a href="https://github.com/karthikgogisetty" aria-label="GitHub">GH</a><a href="https://www.linkedin.com/in/karthik-gogisetty-a6772915b/" aria-label="LinkedIn">in</a><a href="mailto:karthikgogisetty@gmail.com" aria-label="Email">@</a></aside>
 <header id=home><div><h1>Karthik Gogisetty is an <span>AI/ML engineer</span> working in <span>computer vision</span> and <span>NLP.</span></h1>
-<p id="intro"></p><div class="actions"><a href="#contact" class=pill>Contact me ↗</a></div></div>
+<p id="intro"></p><div class="actions"><a href="#contact" class=pill>Contact me ↗</a><a class="resume" href="/studio/KarthikGogisetty_2026_27.pdf" target="_blank" rel="noopener">Résumé ↗</a></div></div>
 <figure class="portraitHero"><img src="/studio/portrait-boat.jpg" alt="Karthik on a boat in Thailand"><figcaption>Senior ML Engineer · Mumbai, India</figcaption></figure></header>
 <blockquote>My favourite test set is a blurry photo from someone’s phone.</blockquote>
-<section id=work><h2>projects</h2><p>Simulations run in your browser with built-in samples. <a href="#demo-privacy"><u>Demo privacy and terms</u></a></p><div id="filters" aria-label="Filter projects"></div><div id=cards></div></section>
+<section id=work><h2>projects</h2>
+<article id="kavach">
+<div><h3>Kavach</h3><strong>2nd place · RBI Harbinger 2025</strong><br>Tokenised KYC</div>
+<div><p>Why should opening a wallet mean handing over the same documents you just gave your bank?</p>
+<p>My team built Kavach so people could verify their identity once, then choose which details to share with each institution. I pitched it to the jury and took their questions.</p>
+<a href="https://www.linkedin.com/feed/update/urn:li:activity:7452333441515143168/">Read the competition story ↗</a></div>
+</article>
+<div class="collection">
+<a class="entry" href="https://github.com/karthikgogisetty/Lunokhod"><b>Lunokhod</b>A rover that detects and extinguishes fires across different terrain. The repository includes our simulations and research paper link.<span>GitHub ↗</span></a>
+<a class="entry" href="https://github.com/karthikgogisetty/Torhando"><b>TorHando</b>A pick-and-place robot with multiple controllers. I explored how to move from manual control to autonomous operation in ROS and Gazebo.<span>GitHub ↗</span></a>
+<h3>Interactive demos</h3></div>
+<p>Simulations run in your browser with built-in samples. <a href="#demo-privacy"><u>Demo privacy and terms</u></a></p><div id="filters" aria-label="Filter projects"></div><div id=cards></div></section>
+<section class="collection" id="self-study"><h2>self-study</h2>
+<a class="entry" href="https://github.com/karthikgogisetty/_MlFoundations"><b>ML foundations</b>Weekly notebooks from the IECSE winter course, starting with Python, NumPy and plotting.<span>GitHub ↗</span></a>
+<a class="entry" href="https://github.com/karthikgogisetty/rag-retrieval-bench"><b>Retrieval benchmark</b>An assignment comparing how well embedding models find relevant passages in a 22-page enterprise document.<span>GitHub ↗</span></a>
+<a class="entry" href="https://github.com/karthikgogisetty/_ExploreCV"><b>Computer vision</b>Image processing exercises and experiments with visual features.<span>GitHub ↗</span></a>
+<a class="entry" href="https://github.com/karthikgogisetty/MSP432P401R"><b>Assembly language</b>College exercises in low-level programming on the MSP432 microcontroller.<span>GitHub ↗</span></a>
+</section>
+<section class="collection" id="blogs"><h2>blogs</h2>
+<a class="entry" href="https://medium.com/@karthikgogisetty/schr%C3%B6dingers-cat-lives-inside-your-neural-network-a-deep-dive-into-superposition-f5a5ce164c7f"><time datetime="2025-12-30">30 Dec 2025</time><div><b>Schrödinger’s Cat Lives Inside Your Neural Network</b><br>How can a network represent more features than it has dimensions? A closer look at superposition.</div><span>Read ↗</span></a>
+<a href="https://medium.com/@karthikgogisetty">More on Medium ↗</a>
+</section>
 <section id=about><small class=reveal>ABOUT ME</small><h2></h2><p class=reveal></p><div class=reveal id=skills></div></section>
 <section id=process><small>HOW I BUILD</small><h2>how-i-build</h2><div id=steps></div></section>
 <template id="travel-template"><section id="travel">
@@ -429,7 +451,7 @@ blockquote{padding:20px;margin-bottom:68px}
 <p><strong>Copyright.</strong> Please request written permission before reusing my original code, design, writing or photographs. Third-party samples retain their own licenses.</p><p>Portfolio privacy questions can reach me at <a href="mailto:karthikgogisetty@gmail.com"><u>karthikgogisetty@gmail.com</u></a>.</p></details></section><footer>© Karthik Gogisetty · All rights reserved<a href="#demo-privacy">Privacy and terms</a><a href="#home">Back to top ↑</a></footer>
 <script>
 const ME={name:'karthik',headline:"I build systems that spot edits on IDs, extract names and addresses from text, and identify businesses from photos.",subline:'Mumbai, India',aboutHeading:'about-me',about:"I’m a Senior ML Engineer at IDfy. I build models that read documents and spot forgeries. I like figuring out why a model that aces a test set trips over a perfectly ordinary phone photo. Outside work, I’m usually planning a last-minute trip, taking far too many photos or defending a questionable cricket opinion.",email:'karthikgogisetty@gmail.com',linkedin:'https://www.linkedin.com/in/karthik-gogisetty-a6772915b/'};
-const SKILLS=['Computer vision','Document OCR','Fraud detection','NLP','PyTorch','Model deployment'];
+const SKILLS=['Computer vision','Document OCR','Fraud detection','NLP','PyTorch','MLOps','LLMs','Model deployment'];
 const STEPS=[{title:'Explore',line:'Look at real examples with the team. What would a missed forgery cost?',icon:'talk'},{title:'Train',line:'Build a dataset around the tricky cases and train a baseline.',icon:'sketch'},{title:'Test',line:'Check false alarms and missed cases against the mix of documents we actually see.',icon:'build'},{title:'Ship',line:'Deploy the model, track latency and bring new errors back into training.',icon:'launch'}];
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
